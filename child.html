@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookoom · okuma ekranı</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#fffdf6;color:#14251b;font:28px/1.9 Lexend,system-ui,sans-serif;padding:24px max(4vw,16px)}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 24px}.words span{padding:6px 0;border-bottom:1px solid #e3e8df}
+p{max-width:34ch;margin:0 auto}h1{font-size:16px;color:#5b6b60;font-weight:400;margin:0 0 16px}</style></head>
+<body><h1 id="h"></h1><div id="c"></div>
+<script src="data.js"></script>
+<script>{const q=new URLSearchParams(location.search),f=q.get('f'),p=q.get('p');const F=FORMS[f];const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+if(!F){document.getElementById('c').textContent='Form bulunamadı.'}else{
+document.getElementById('h').textContent=F.n+' · '+(p==='A'?'Kelimeler':p==='B'?'Uydurma kelimeler':'Metin');
+document.getElementById('c').innerHTML=p==='D'?'<p>'+esc(F.p)+'</p>':'<div class="words">'+(p==='A'?WORDS[f].real:WORDS[f].non).map((w,i)=>'<span>'+(i+1)+'. '+esc(w)+'</span>').join('')+'</div>';}}</script>
+</body></html>
