@@ -55,3 +55,11 @@ input[type=text],select,textarea{font:16px Lexend,sans-serif;width:100%;min-heig
 .kids .card{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .foot{color:var(--mute);font-size:13px;padding-top:12px;padding-bottom:32px}
 @media (prefers-reduced-motion:reduce){.rec.on .dot{animation:none}}
+.huge{font-size:clamp(34px,10vw,56px);font-weight:800;text-align:center;margin:18px 0;color:var(--leaf)}
+.say{font-size:22px;line-height:1.5;text-align:center;margin:10px 0}
+.ring{font-size:44px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.ring.on{color:var(--red)}
+.center{text-align:center}.center .row{justify-content:center}
+.status{border-radius:10px;padding:8px 12px;font-size:14px;background:var(--leaf2)}
+.status.wait{background:light-dark(#fff3d6,#3a2f12)}
+.book{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0}
