@@ -10,7 +10,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const LV = { filiz: 'Filiz', yaprak: 'Yaprak', dal: 'Dal', agac: 'Ağaç', orman: 'Orman' };
 
 // ---------- local storage ----------
-let S = { consent: null, kids: [], tests: {}, reports: {} };
+let S = { consent: null, contact: null, kids: [], tests: {}, reports: {} };
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 let dbp;
@@ -43,7 +43,7 @@ async function finish(test) {
   const mine = (await keys()).map(String).filter(k => k.startsWith(test + '|')).map(k => k.split('|')[1]);
   for (const part of mine) if (!T.up[part]) await upload(test, part);
   if (!mine.every(p => T.up[p])) return false;
-  try { await post({ kind: 'done', kid: kid.id, name: kid.name, grade: kid.grade, test: T.label, type: 'okuma kontrolü', what: LV[T.form] + ' formu', note: T.note || '' }); T.sent = true; save(); return true; }
+  try { await post({ kind: 'done', kid: kid.id, name: kid.name, grade: kid.grade, test: T.label, type: 'okuma kontrolü', what: LV[T.form] + ' formu', note: T.note || '', email: (S.contact || {}).email || '', phone: (S.contact || {}).phone || '' }); T.sent = true; save(); return true; }
   catch (e) { return false; }
 }
 async function retryPending() { for (const id in S.tests) { const T = S.tests[id]; if (T.done && !T.sent) await finish(id); } }
@@ -87,7 +87,8 @@ function go(v) { stopAll(); view = v; render(); window.scrollTo(0, 0); }
 document.getElementById('home').onclick = e => { e.preventDefault(); go({ name: 'home' }); };
 function render() {
   if (!S.consent) return welcome();
-  ({ home, kid: kidForm, test: testView, report }[view.name] || home)();
+  if (!S.contact && view.name !== 'contact') return contactForm();
+  ({ home, kid: kidForm, test: testView, report, contact: contactForm }[view.name] || home)();
 }
 
 function welcome() {
@@ -97,6 +98,7 @@ function welcome() {
   <div class="consent"><p><b>Hangi veriler?</b> Çocuğun adı (veya takma adı), sınıfı ve testteki ses kayıtları.</p>
   <ul><li><b>Ne için?</b> Yalnızca okuma seviyesini belirlemek ve kitap önermek için.</li>
   <li><b>Nerede?</b> Kayıtlar Bookoom'un Google Drive hesabında (bookoom.kids@gmail.com) saklanır ve yalnızca Bookoom ekibi dinler.</li>
+  <li><b>İletişim:</b> E-posta adresiniz veya telefon numaranız yalnızca rapor hazır olduğunda size haber vermek ve çocuğunuzun panosundaki güncellemeleri bildirmek için kullanılır.</li>
   <li><b>Ne kadar süre?</b> Test dönemi bitince silinir.</li>
   <li><b>Silme:</b> Uygulamadan çocuğu silebilir, bookoom.kids@gmail.com adresine yazarak kayıtların silinmesini isteyebilirsiniz.</li></ul></div>
   <label class="check" style="margin-top:12px"><input type="checkbox" id="ok"> Velisi olarak bu bilgileri okudum ve çocuğumun okuma kayıtlarının yukarıdaki amaçla alınmasına onay veriyorum.</label>
@@ -132,7 +134,9 @@ function home() {
   ${cards || '<p class="mute">Henüz çocuk eklenmedi.</p>'}
   <p class="row"><button class="btn sec" id="add">+ Çocuk ekle</button></p>
   <div class="card"><h3>Nasıl çalışır?</h3><ol class="sm"><li>Çocuğunuzu sessiz bir yere oturtun, telefonu ona verin (yaklaşık 15 dakika).</li><li>Uygulama soruları sesli okur, çocuğun okumasını ve cevaplarını kaydeder.</li><li>Kayıtlar Bookoom ekibine otomatik gider. Rapor hazır olunca burada görünür.</li></ol></div>
+  <p class="row"><button class="btn sec" id="ct">İletişim bilgilerim</button></p>
   <p id="delall"><button class="btn warn" id="wipe">Tüm verilerimi sil</button></p>`;
+  app.querySelector('#ct').onclick = () => go({ name: 'contact' });
   app.querySelector('#add').onclick = () => go({ name: 'kid' });
   app.querySelectorAll('[data-new]').forEach(b => b.onclick = () => newTest(b.dataset.new, b.dataset.f));
   app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => go({ name: 'test', id: b.dataset.t }));
@@ -154,6 +158,25 @@ function home() {
     c.querySelector('#no').onclick = () => render();
   };
   if (!synced && API) { synced = true; Promise.all([retryPending(), ...S.kids.map(fetchReports)]).then(() => { if (view.name === 'home') render(); }); }
+}
+
+function contactForm() {
+  const c = S.contact || {};
+  app.innerHTML = `<h1>Size nasıl haber verelim?</h1><div class="card stack">
+  <p>Rapor hazır olduğunda size haber vereceğiz. E-posta adresinizi yazın; e-postanız yoksa telefon numaranızı yazın.</p>
+  <div><label for="em">E-posta</label><input type="text" id="em" inputmode="email" autocomplete="email" value="${esc(c.email)}" placeholder="ornek@gmail.com"></div>
+  <div><label for="ph">Telefon (e-posta yoksa)</label><input type="text" id="ph" inputmode="tel" autocomplete="tel" value="${esc(c.phone)}" placeholder="05xx xxx xx xx"></div>
+  <p class="sm mute">Bu bilgi yalnızca bildirim ve çocuğunuzun panosundaki güncellemeler için kullanılır. Reklam veya başka bir amaçla kullanılmaz, kimseyle paylaşılmaz.</p>
+  <p id="err" class="sm" style="color:var(--red)"></p>
+  <div class="row"><button class="btn" id="s">Kaydet</button>${S.contact ? '<button class="btn sec" id="c">Vazgeç</button>' : ''}</div></div>`;
+  app.querySelector('#s').onclick = () => {
+    const email = app.querySelector('#em').value.trim(), phone = app.querySelector('#ph').value.trim(), err = app.querySelector('#err');
+    if (!email && !phone) { err.textContent = 'Lütfen e-posta veya telefon numarası yazın.'; return; }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'E-posta adresi doğru görünmüyor.'; return; }
+    if (!email && phone.replace(/\D/g, '').length < 10) { err.textContent = 'Telefon numarası eksik görünüyor.'; return; }
+    S.contact = { email, phone }; save(); go({ name: S.kids.length ? 'home' : 'kid' });
+  };
+  const cb = app.querySelector('#c'); if (cb) cb.onclick = () => go({ name: 'home' });
 }
 
 function kidForm() {
