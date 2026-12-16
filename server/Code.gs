@@ -123,21 +123,52 @@ function reportPdf(g) {
   if (Array.isArray(d.D)) det.push('<h3>Metin okuma: doğruluk %' + (ACC ?? '–') + (DDS != null ? ' · 1 dakikada ' + DDS + ' doğru kelime' : '') + '</h3>' + (d.D.length ? T(['Metinde', 'Okudu', 'Hata'], d.D.map(r => '<tr><td>' + hx(r[0]) + '</td><td class="x">' + hx(r[1]) + '</td><td>' + hx(r[2]) + '</td></tr>')) : '') + (d.Dn ? '<p class="m">' + hx(d.Dn) + '</p>' : ''));
   if (Array.isArray(d.E)) det.push('<h3>Anlama: ' + (E ?? '–') + '/12</h3>' + T(['Soru', 'Cevabı', 'Beklenen', 'Puan'], d.E.map(r => '<tr><td>' + hx(r[0]) + '</td><td>' + hx(r[1]) + '</td><td>' + hx(r[2]) + '</td><td>' + hx(r[3]) + '</td></tr>')) + (d.En ? '<p class="m">' + hx(d.En) + '</p>' : ''));
   const date = g('Zaman') instanceof Date ? Utilities.formatDate(g('Zaman'), 'Europe/Istanbul', 'dd.MM.yyyy') : String(g('Zaman')).slice(0, 10);
-  const html = '<html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;color:#14251b;font-size:11pt;line-height:1.4}h1{font-size:22pt;margin:2px 0}h2{font-size:14pt;color:#1f7a45;margin:16px 0 4px}h3{font-size:11.5pt;color:#1f7a45;margin:12px 0 4px}'
-    + '.m{color:#5b6b60;font-size:9.5pt}.top{border-bottom:3px solid #1f7a45;padding-bottom:6px;margin-bottom:10px}.v{color:#1f8a4c}.x{color:#c8432f}.verdict{font-size:15pt;font-weight:bold;margin:6px 0}'
-    + '.box{background:#e3f1e7;border:1.5px solid #1f7a45;padding:8px 12px;margin:10px 0}table{border-collapse:collapse;width:100%}.t td,.t th{border-bottom:1px solid #d6e0d6;padding:4px 6px;text-align:left;vertical-align:top;font-size:10pt}.t th{color:#5b6b60}'
-    + '.bar td{padding:4px 6px;font-size:10.5pt}</style></head><body>'
-    + '<div class="top"><div class="m">Bookoom Okuma Kontrolü · Sonuç raporu</div><h1>Okur Profili: ' + hx(name) + '</h1><div class="m">' + hx([date, g('Form veya kitap'), grade + '. sınıf'].join(' · ')) + '</div></div>'
-    + (verdict ? '<div class="verdict">' + hx(verdict) + '</div>' : '') + (d.s ? '<p>' + hx(d.s) + '</p>' : '')
-    + '<p>Başlangıç kitap seviyesi: <b style="color:#1f7a45;font-size:14pt">' + hx(g('Seviye') || 'belirleniyor') + '</b>' + (g('Anlama yükü') ? ' &nbsp; <span class="m">Anlama yükü: ' + hx(g('Anlama yükü')) + '</span>' : '') + (profile ? '<br><span class="m">Okur profili: ' + profile + '</span>' : '') + '</p>'
-    + '<table class="bar">' + M.map(m => { const w = m[1] == null ? 0 : Math.max(3, Math.min(100, Math.round(m[1] / m[2] * 100))); return '<tr><td width="28%">' + m[0] + '</td><td width="50%"><table style="width:100%;background:#e3f1e7"><tr><td style="width:' + w + '%;background:' + m[4] + ';height:10px;padding:0"></td><td style="padding:0"></td></tr></table></td><td width="22%" style="text-align:right">' + hx(m[3]) + '</td></tr>'; }).join('') + '</table>'
-    + '<p class="m">Yeşil: iyi · turuncu: takip et · kırmızı: destek ver</p>'
-    + (nf ? '<div class="box"><b>Sıradaki adım: ' + nf + ' formu</b><br>' + hx(d.n || 'Seviyeyi kesinleştirmek için ' + nf + ' formunu başka bir gün, çocuk dinlenmişken Bookoom uygulamasından yapın.') + '</div>' : '')
-    + (g("Sara'nın notu") ? '<h2>Bookoom\'un notu</h2><p>' + hx(g("Sara'nın notu")) + '</p>' : '')
-    + '<h2>Ebeveyn için</h2><ul>' + tips.map(t => '<li>' + t + '</li>').join('') + '</ul>'
-    + (books.length ? '<h2>Önerilen kitaplar</h2><ul>' + books.map(b => '<li>' + b + '</li>').join('') + '</ul>' : '')
-    + (det.length ? '<h2>Ayrıntılı puanlar</h2>' + det.join('') : '')
-    + '<p class="m" style="margin-top:16px">Puanlar ses kayıtları dinlenerek verildi. Eşikler geçicidir. Bu bir tarama sonucudur, tanı değildir. · ' + APP_URL + '</p></body></html>';
+  const formName = String(g('Form veya kitap') || '').replace(/ formu$/, '');
+  const place = ACC == null || E == null ? '' : ACC >= 97 && E >= 10 ? 'Kolay' : ACC < 90 || E <= 6 ? 'Zor' : 'Uygun';
+  // Okur profili haritası: tablo ile çizilir (PDF dönüştürücü SVG çizmez).
+  let map = '';
+  if (dec != null && lang != null) {
+    const cx = Math.min(9, Math.floor(dec * 10)), cy = 9 - Math.min(9, Math.floor(lang * 10));
+    const quad = (qx, qy, l1, l2, bg) => {
+      let t = '<td style="background:' + bg + ';border:1px solid #9fb2a5;padding:4px;vertical-align:top;width:50%"><div style="text-align:center;color:#5b6b60;font-size:8.5pt;line-height:1.2;height:24px">' + l1 + '<br>' + l2 + '</div><table style="width:100%;border-collapse:collapse">';
+      for (let y = 0; y < 5; y++) { t += '<tr>'; for (let x = 0; x < 5; x++) { const hit = qx * 5 + x === cx && qy * 5 + y === cy; t += '<td style="height:17px;width:20%;padding:0;text-align:center;font-size:15pt;line-height:17px;color:#f2b632">' + (hit ? '●' : '') + '</td>'; } t += '</tr>'; }
+      return t + '</table></td>';
+    };
+    map = '<div class="tag">Okur profili haritası (' + hx(formName) + ' formu)</div><div class="m" style="font-size:8.5pt">↑ Dil ve anlama</div>'
+      + '<table style="width:100%;border-collapse:collapse;border:1.5px solid #5b6b60"><tr>' + quad(0, 0, 'Anlıyor,', 'okumada destek', '#ffffff') + quad(1, 0, 'Güçlü', 'okur', '#e3f1e7') + '</tr><tr>'
+      + quad(0, 1, 'İki alanda', 'destek', '#ffffff') + quad(1, 1, 'Çözüyor,', 'anlamda destek', '#ffffff') + '</tr></table>'
+      + '<div class="m" style="text-align:right;font-size:8.5pt">Kelime çözme →</div><div style="font-size:9.5pt;margin-top:4px"><span style="color:#f2b632;font-size:13pt">●</span> <b>' + hx(name) + ' · ' + hx(formName) + '</b>: ' + profile + '</div>';
+  }
+  const meters = '<table style="width:100%;border-collapse:collapse;margin-top:6px">' + M.map(m => { const w = m[1] == null ? 0 : Math.max(3, Math.min(100, Math.round(m[1] / m[2] * 100))); return '<tr><td style="padding:3px 4px 3px 0;font-size:9.5pt;width:34%">' + m[0] + '</td><td style="padding:3px 0;width:44%"><table style="width:100%;border-collapse:collapse;background:#e3f1e7"><tr><td style="width:' + w + '%;background:' + m[4] + ';height:9px;padding:0"></td><td style="padding:0"></td></tr></table></td><td style="padding:3px 0 3px 6px;text-align:right;font-size:9.5pt;white-space:nowrap">' + hx(m[3]) + '</td></tr>'; }).join('') + '</table>'
+    + '<div class="m" style="font-size:8.5pt;margin-top:4px"><span style="color:#1f8a4c">●</span> iyi &nbsp; <span style="color:#d98e04">●</span> takip et &nbsp; <span style="color:#c8432f">●</span> destek ver</div>';
+  const steps = '<table style="width:100%;border-collapse:separate;border-spacing:6px 0"><tr>'
+    + '<td style="border:1px solid #d6e0d6;padding:6px 8px;font-size:9.5pt;vertical-align:top"><b>1. ' + hx(formName) + '</b><br>' + (place ? '<span style="color:' + (place === 'Zor' ? '#c8432f' : place === 'Kolay' ? '#d98e04' : '#1f8a4c') + ';font-weight:bold">' + place + '</span> · ' : '') + 'doğruluk %' + (ACC ?? '–') + ', anlama ' + (E ?? '–') + '/12</td>'
+    + (nf ? '<td style="border:2px solid #1f7a45;background:#e3f1e7;padding:6px 8px;font-size:9.5pt;vertical-align:top"><b>2. ' + nf + ' · sıradaki</b><br>' + hx(d.n || nf + ' formunu başka bir gün, çocuk dinlenmişken Bookoom uygulamasından yapın.') + '</td>' : '<td style="border:2px solid #1f7a45;background:#e3f1e7;padding:6px 8px;font-size:9.5pt"><b>Seviye belirlendi</b><br>Önerilen kitaplarla başlayın; her kitaptan sonra uygulamadan quizi yapın.</td>')
+    + '</tr></table>';
+  const box = (t, body) => '<div class="box"><h3>' + t + '</h3>' + body + '</div>';
+  const detA = det.filter(x => /Kelime okuma|Kelime bilgisi/.test(x)), detB = det.filter(x => /Uydurma/.test(x)), detR = det.filter(x => /Metin okuma|Anlama:/.test(x));
+  const plan = [nf ? nf + ' formu sonucuna göre başlangıç seviyesini kesinleştirir.' : 'Seviyeye uygun kitapları önerir ve ilerlemeyi izler.',
+    'Şimdilik ' + hx(g('Seviye') || 'bu') + ' düzeyinde' + (g('Anlama yükü') ? ', anlama yükü ' + hx(g('Anlama yükü')) : '') + ' kitaplar önerir.',
+    'Her kitaptan sonra 5 soruluk quiz ve eş–zıt kelime oyunu ile anlamayı ve kelime bilgisini destekler.'];
+  const html = '<html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;color:#14251b;font-size:10.5pt;line-height:1.4;margin:0}h1{font-size:22pt;margin:2px 0 0}h2{font-size:13pt;margin:14px 0 4px}h3{font-size:11pt;color:#1f7a45;margin:0 0 4px}'
+    + '.m{color:#5b6b60}.tag{color:#5b6b60;font-size:9pt}.v{color:#1f8a4c}.x{color:#c8432f}.verdict{font-size:14pt;font-weight:bold;line-height:1.25;margin:4px 0 6px}'
+    + '.box{border-top:1px solid #d6e0d6;padding-top:8px;margin-top:10px}table{border-collapse:collapse}.t{width:100%}.t td,.t th{border-bottom:1px solid #d6e0d6;padding:3px 5px;text-align:left;vertical-align:top;font-size:9.5pt}.t th{color:#5b6b60}'
+    + '.note{font-size:8.5pt;color:#5b6b60;border-left:3px solid #f2b632;padding:3px 8px;margin-top:12px}ul{margin:4px 0;padding-left:18px}li{margin-bottom:4px;font-size:9.5pt}</style></head><body>'
+    + '<table style="width:100%;border-bottom:3px solid #1f7a45;margin-bottom:10px"><tr><td style="vertical-align:bottom;padding-bottom:6px"><div class="tag">Bookoom Okuma Kontrolü · Sonuç raporu</div><h1>Okur Profili: ' + hx(name) + '</h1></td>'
+    + '<td style="vertical-align:bottom;text-align:right;padding-bottom:6px" class="tag">' + hx([date, formName + ' formu', grade + '. sınıf'].join(' · ')) + '</td></tr></table>'
+    + '<table style="width:100%"><tr><td style="width:44%;vertical-align:top;padding-right:16px">' + map + '</td><td style="vertical-align:top">'
+    + '<div class="tag">Sonuç</div>' + (verdict ? '<div class="verdict">' + hx(verdict) + '</div>' : '') + (d.s ? '<div style="font-size:9.5pt">' + hx(d.s) + '</div>' : '')
+    + '<div style="margin-top:6px;font-size:9.5pt">Başlangıç kitap seviyesi: <b style="color:#1f7a45;font-size:12pt">' + hx(g('Seviye') || 'belirleniyor') + '</b>' + (g('Anlama yükü') ? ' · anlama yükü ' + hx(g('Anlama yükü')) : '') + '</div>'
+    + meters + '</td></tr></table>'
+    + box(nf ? 'Sıradaki adım: ' + nf + ' formu' : 'Sıradaki adım', steps)
+    + (g("Sara'nın notu") ? box('Bookoom\'un notu', '<div style="font-size:9.5pt">' + hx(g("Sara'nın notu")) + '</div>') : '')
+    + '<table style="width:100%;margin-top:4px"><tr><td style="width:50%;vertical-align:top;padding-right:12px">' + box('Ebeveyn için', '<ul>' + tips.map(t => '<li>' + t + '</li>').join('') + '</ul>') + '</td>'
+    + '<td style="vertical-align:top;padding-left:12px">' + box('Bookoom ne yapacak', '<ul>' + plan.map(t => '<li>' + t + '</li>').join('') + '</ul>') + '</td></tr></table>'
+    + (books.length ? box('Önerilen kitaplar', '<ul>' + books.map(b => '<li>' + b + '</li>').join('') + '</ul>') : '')
+    + (det.length ? '<h2>' + hx(formName) + ' formu ayrıntıları</h2>'
+      + ((detA.length || detB.length) ? '<table style="width:100%"><tr><td style="width:50%;vertical-align:top;padding-right:12px">' + detA.map(x => '<div class="box">' + x + '</div>').join('') + '</td><td style="vertical-align:top;padding-left:12px">' + detB.map(x => '<div class="box">' + x + '</div>').join('') + '</td></tr></table>' : '')
+      + detR.map(x => '<div class="box">' + x + '</div>').join('') : '')
+    + '<div class="note">Puanlar ses kayıtları dinlenerek verildi; kısmi puanlar yaklaşıktır. Eşikler geçicidir. Bu bir tarama sonucudur, tanı değildir. · ' + APP_URL + '</div></body></html>';
   return Utilities.newBlob(html, 'text/html', 'rapor.html').getAs('application/pdf').setName('Bookoom raporu - ' + String(name).replace(/[\\/:*?"<>|]/g, '') + '.pdf');
 }
 
