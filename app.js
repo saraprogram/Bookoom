@@ -83,7 +83,8 @@ function stopAll() { stopRec(); if ('speechSynthesis' in window) speechSynthesis
 const beep = () => { try { navigator.vibrate && navigator.vibrate(200); } catch (e) {} };
 
 // ---------- views ----------
-let view = { name: 'home' }, synced = false;
+let view = { name: 'home' }, lastSync = 0;
+document.addEventListener('visibilitychange', () => { if (!document.hidden && view.name === 'home') render(); });
 function go(v) { stopAll(); view = v; render(); window.scrollTo(0, 0); }
 document.getElementById('home').onclick = e => { e.preventDefault(); go({ name: 'home' }); };
 function render() {
@@ -160,7 +161,7 @@ function home() {
     c.querySelector('#yes').onclick = async () => { await clearAll(); localStorage.removeItem(KEY); S = { consent: null, kids: [], tests: {}, reports: {} }; go({ name: 'home' }); };
     c.querySelector('#no').onclick = () => render();
   };
-  if (!synced && API) { synced = true; Promise.all([retryPending(), ...S.kids.map(fetchReports)]).then(() => { if (view.name === 'home') render(); }); }
+  if (API && Date.now() - lastSync > 20000) { lastSync = Date.now(); const before = JSON.stringify(S.reports); Promise.all([retryPending(), ...S.kids.map(fetchReports)]).then(() => { if (view.name === 'home' && JSON.stringify(S.reports) !== before) render(); }); }
 }
 
 function contactForm() {
@@ -304,29 +305,91 @@ function quizView(T) {
 
 function report() {
   const kid = S.kids.find(k => k.id === view.kid); if (!kid) return go({ name: 'home' });
-  const rows = (S.reports[kid.id] || []).filter(r => r['Durum'] === 'hazır'), r = rows[rows.length - 1];
+  const rows = (S.reports[kid.id] || []).filter(r => r['Durum'] === 'hazır' && r['Tür'] !== 'kitap quizi'), r = rows[rows.length - 1];
   if (!r) return go({ name: 'home' });
-  const n = x => x === '' || x == null ? '–' : x;
-  const lvl = String(r['Seviye'] || ''), m = lvl.match(/(\d+)\D+(\d+)/), lo = m ? +m[1] : null, hi = m ? +m[2] : null;
-  const books = recommended(r).map(b => b.t);
-  const rowsT = [['Kelime okuma', n(r['A /20']) + '/20'], ['Uydurma kelime', n(r['B /10']) + '/10'], ['Kelime bilgisi', n(r['C /20']) + '/20'], ['1 dakikada doğru kelime', n(r['DDS'])], ['Doğruluk', '%' + n(r['Doğruluk %'])], ['Anlama', n(r['E /12']) + '/12']];
-  app.innerHTML = `<h1>${esc(kid.name)} için okuma raporu</h1>
-  <div class="card"><p class="mute sm" style="margin:0">Başlangıç kitap seviyesi</p><div class="level">${esc(lvl || '–')}</div>
-  ${r['Anlama yükü'] ? `<p class="sm" style="margin-top:8px">Anlama yükü: <span class="pill">${esc(r['Anlama yükü'])}</span></p>` : ''}
-  <table class="sm" style="width:100%;border-collapse:collapse;margin-top:8px">${rowsT.map(([a, b]) => `<tr><td style="padding:6px 0;border-bottom:1px solid var(--line)">${a}</td><td style="text-align:right;border-bottom:1px solid var(--line)">${esc(b)}</td></tr>`).join('')}</table>
-  ${r["Sara'nın notu"] ? `<p class="sm" style="margin-top:10px"><b>Bookoom'un notu:</b> ${esc(r["Sara'nın notu"])}</p>` : ''}</div>
-  <div class="card"><h3>Önerilen kitaplar</h3>${books.length ? books.map(t => `<div class="book">${esc(t)}</div>`).join('') : '<p class="sm mute">Kitap önerileri yakında.</p>'}</div>
-  <p class="sm mute">Tarama sonucudur, tanı değildir.</p><p class="row"><button class="btn" id="bk">Kitaplarım</button><button class="btn sec" id="h">Ana sayfa</button></p>`;
+  let d = {}; try { d = JSON.parse(r['Ayrıntılar'] || '{}') || {}; } catch (e) { d = {}; }
+  const num = x => { if (x === '' || x == null) return null; const v = parseFloat(String(x).replace('%', '').replace(',', '.')); return isNaN(v) ? null : v; };
+  const A = num(r['A /20']), B = num(r['B /10']), Cc = num(r['C /20']), DDS = num(r['DDS']), ACC = num(r['Doğruluk %']), E = num(r['E /12']), INF = num(r['Çıkarım /6']);
+  const grade = +kid.grade || 2, target = grade <= 1 ? 40 : grade == 2 ? 70 : grade == 3 ? 90 : grade == 4 ? 110 : 120;
+  const col = (v, g, a) => v == null ? 'var(--line)' : v >= g ? 'var(--grn)' : v >= a ? 'var(--amb)' : 'var(--red)';
+  const meters = [
+    ['Kelime okuma', A, 20, A == null ? '–' : A + '/20', col(A, 16, 10)],
+    ['Uydurma kelime', B, 10, B == null ? '–' : B + '/10', col(B, 8, 5)],
+    ['Kelime bilgisi', Cc, 20, Cc == null ? '–' : Cc + '/20', col(Cc, 15, 10)],
+    ['Doğru okuma', ACC, 100, ACC == null ? '–' : '%' + ACC, col(ACC, 97, 90)],
+    ['Okuma hızı', DDS, target, DDS == null ? '–' : DDS + ' / ' + target, col(DDS == null ? null : DDS / target, 0.9, 0.7)],
+    ['Anlama', E, 12, E == null ? '–' : E + '/12', col(E, 10, 7)]];
+  const avg = a => { a = a.filter(x => x != null); return a.length ? a.reduce((s, x) => s + x, 0) / a.length : null; };
+  const dec = avg([A == null ? null : A / 20, B == null ? null : B / 10, ACC == null ? null : Math.max(0, Math.min(1, (ACC - 80) / 20))]);
+  const lang = avg([Cc == null ? null : Cc / 20, E == null ? null : E / 12]);
+  const nm = esc(kid.name);
+  let verdict = d.v;
+  if (!verdict && dec != null && lang != null) verdict = dec >= .6 && lang >= .6 ? `${kid.name} güçlü bir okur: hem doğru okuyor hem okuduğunu anlıyor.` : dec >= .6 ? `${kid.name} kelimeleri iyi çözüyor; kelime bilgisi ve anlamada desteğe ihtiyacı var.` : lang >= .6 ? `${kid.name} okuduğunu anlıyor; okuma akıcılığında desteğe ihtiyacı var.` : `${kid.name} hem okumada hem anlamada biraz desteğe ihtiyaç duyuyor.`;
+  const form = String(r['Form veya kitap'] || ''), date = String(r['Zaman'] || '').slice(0, 10);
+  const nf = r['Sonraki form'] && LV[r['Sonraki form']] ? r['Sonraki form'] : null;
+  const books = recommended(r);
+  // tips: explicit, else by weakest areas
+  let tips = Array.isArray(d.tips) ? d.tips : [];
+  if (!tips.length) {
+    if (DDS != null && DDS < target * .8 || ACC != null && ACC < 97) tips.push('<b>Sesli okuma, her gün 10 dakika:</b> aynı kısa sayfayı 2–3 kez okusun; her seferinde biraz daha akıcı olur.');
+    if (A != null && A < 16 || B != null && B < 8) tips.push('<b>Uzun kelimeler:</b> kelimeyi parmakla hecelere bölün ve sonuna kadar okusun; tahmin etmek yerine sonuna bakmayı alışkanlık yapsın.');
+    if (Cc != null && Cc < 15) tips.push('<b>Kelime sohbeti:</b> kitapta geçen 2–3 yeni kelimeyi konuşun; "Bunu başka nasıl söyleriz?" diye sorun. Kitaplarım\'daki kelime oyunu da yardımcı olur.');
+    if (E != null && E < 10) tips.push('<b>Okuduktan sonra anlattırın:</b> her bölümden sonra "Kim, ne yaptı, neden?" diye sorun; kitabı kapatıp 3 ayrıntı söylesin.');
+    if (!tips.length) tips.push('<b>Okumaya devam:</b> önerilen kitaplardan birini seçsin; bitirince Kitaplarım\'dan quizi yapsın.');
+  }
+  // map
+  const mx = v => 30 + 260 * v, my = v => 270 - 260 * v;
+  const map = dec == null || lang == null ? '' : `<svg viewBox="0 0 300 300" class="rp-map" role="img" aria-label="Okur profili haritası">
+    <rect x="160" y="10" width="130" height="130" fill="var(--leaf2)"/>
+    <line x1="160" y1="10" x2="160" y2="270" stroke="var(--line)" stroke-width="1.5"/><line x1="30" y1="140" x2="290" y2="140" stroke="var(--line)" stroke-width="1.5"/>
+    <rect x="30" y="10" width="260" height="260" fill="none" stroke="var(--ink)" stroke-opacity=".35"/>
+    ${[[95, 70, 'Anlıyor,', 'okumada destek'], [225, 70, 'Güçlü', 'okur'], [95, 200, 'İki alanda', 'destek'], [225, 200, 'Çözüyor,', 'anlamda destek']].map(([x, y, a, b]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="12" fill="var(--mute)"><tspan x="${x}">${a}</tspan><tspan x="${x}" dy="1.2em">${b}</tspan></text>`).join('')}
+    <text x="160" y="292" text-anchor="middle" font-size="12" fill="var(--ink)">Kelime çözme →</text>
+    <text transform="translate(16 140) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--ink)">Dil ve anlama →</text>
+    <circle cx="${mx(dec)}" cy="${my(lang)}" r="13" fill="var(--sun)" opacity=".35"/><circle cx="${mx(dec)}" cy="${my(lang)}" r="7" fill="var(--sun)" stroke="var(--ink)" stroke-width="1.5"/>
+  </svg>`;
+  const row2 = (cells, cls) => `<tr>${cells.map((c, i) => `<td${cls && cls[i] ? ` class="${cls[i]}"` : ''}>${esc(c)}</td>`).join('')}</tr>`;
+  const tbl = (head, body) => `<table class="rp-t"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+  const det = [];
+  if (Array.isArray(d.A)) det.push(`<h3>Kelime okuma: ${A ?? '–'}/20</h3>${tbl(['Formda', nm + ' okudu'], d.A.map(([w, x, ok]) => row2([w, x], ['', ok ? 'v' : 'x'])).join(''))}`);
+  if (Array.isArray(d.B)) det.push(`<h3>Uydurma kelimeler: ${B ?? '–'}/10</h3>${tbl(['Formda', nm + ' okudu'], d.B.map(([w, x, ok]) => row2([w, x], ['', ok ? 'v' : 'x'])).join(''))}`);
+  if (Array.isArray(d.C)) det.push(`<h3>Kelime bilgisi: ${Cc ?? '–'}/20</h3>${tbl(['Kelime', 'Açıklaması', 'Puan'], d.C.map(([w, x, p]) => row2([w, x, p], ['', '', 'n'])).join(''))}`);
+  if (Array.isArray(d.D)) det.push(`<h3>Metin okuma: doğruluk %${ACC ?? '–'}${DDS != null ? ' · DDS ' + DDS : ''}</h3>${d.D.length ? tbl(['Metinde', nm + ' okudu', 'Hata'], d.D.map(x => row2(x, ['', 'x', ''])).join('')) : ''}${d.Dn ? `<p class="sm mute">${esc(d.Dn)}</p>` : ''}`);
+  if (Array.isArray(d.E)) det.push(`<h3>Anlama: ${E ?? '–'}/12${INF != null ? ' · çıkarım ' + INF + '/6' : ''}</h3>${d.E.map(([q, a, k, p]) => `<div class="rp-q"><b>${esc(q)}</b><div><span class="mute">${nm}:</span> ${esc(a)}</div><div><span class="mute">Beklenen:</span> ${esc(k)}</div><div class="rp-p">${esc(p)}</div></div>`).join('')}${d.En ? `<p class="sm mute">${esc(d.En)}</p>` : ''}`);
+  app.innerHTML = `<div class="rp-head"><div class="mute sm">Bookoom Okuma Kontrolü · Sonuç raporu</div><h1>Okur Profili: ${nm}</h1>
+  <div class="mute sm">${esc([date, form, kid.grade ? kid.grade + '. sınıf' : ''].filter(Boolean).join(' · '))}</div></div>
+  <div class="card">
+    ${verdict ? `<div class="rp-verdict">${esc(verdict)}</div>` : ''}
+    ${d.s ? `<p class="sm">${esc(d.s)}</p>` : ''}
+    <div class="rp-lvl"><span class="mute sm">Başlangıç kitap seviyesi</span><b>${esc(r['Seviye'] || 'belirleniyor')}</b>${r['Anlama yükü'] ? `<span class="pill">Anlama yükü: ${esc(r['Anlama yükü'])}</span>` : ''}</div>
+    ${map}
+    ${meters.map(([n, v, max, lab, c]) => `<div class="rp-m"><span>${n}</span><div class="rp-bar"><i style="width:${v == null ? 0 : Math.max(4, Math.min(100, v / max * 100))}%;background:${c}"></i></div><span>${esc(lab)}</span></div>`).join('')}
+    <p class="sm mute"><span class="rp-dot" style="background:var(--grn)"></span>iyi <span class="rp-dot" style="background:var(--amb);margin-left:10px"></span>takip et <span class="rp-dot" style="background:var(--red);margin-left:10px"></span>destek ver</p>
+  </div>
+  ${nf ? `<div class="card rp-next"><h3>Sıradaki adım: ${LV[nf]} formu</h3><p class="sm">${esc(d.n || `Seviyeyi kesinleştirmek için ${LV[nf]} formunu başka bir gün, çocuk dinlenmişken yapın.`)}</p><button class="btn" id="nf">${LV[nf]} formunu başlat</button></div>` : ''}
+  ${r["Sara'nın notu"] ? `<div class="card"><h3>Bookoom'un notu</h3><p class="sm">${esc(r["Sara'nın notu"])}</p></div>` : ''}
+  <div class="card"><h3>Ebeveyn için</h3><ul class="sm rp-ul">${tips.map(t => `<li>${t}</li>`).join('')}</ul></div>
+  <div class="card"><h3>Önerilen kitaplar</h3>${books.length ? books.map(b => `<div class="book"><b>${esc(b.t)}</b>${b.s != null ? `<span class="pill">Bookoom ${b.s}${b.ul ? ' · ' + esc(b.ul) : ''}</span>` : ''}</div>`).join('') : '<p class="sm mute">Kitap önerileri yakında.</p>'}</div>
+  ${det.length ? `<details class="card"><summary><b>Ayrıntılı puanlar</b></summary>${det.map(x => `<div class="rp-sec">${x}</div>`).join('')}</details>` : ''}
+  <p class="sm mute">Puanlar ses kayıtları dinlenerek verildi. Eşikler geçicidir. Bu bir tarama sonucudur, tanı değildir.</p>
+  <p class="row"><button class="btn" id="bk">Kitaplarım</button><button class="btn sec" id="h">Ana sayfa</button></p>`;
   app.querySelector('#bk').onclick = () => go({ name: 'books', kid: kid.id });
   app.querySelector('#h').onclick = () => go({ name: 'home' });
+  const b = app.querySelector('#nf'); if (b) b.onclick = () => newTest(kid.id, nf);
 }
 
+function band(r) {
+  const t = String((r && r['Seviye']) || ''), m = t.match(/(\d+)\D+(\d+)/);
+  if (m) return [+m[1], +m[2]];
+  const w = t.toLocaleLowerCase('tr').match(/tohum|filiz|yaprak|dal|ağaç|agac|orman|gökyüzü/);
+  return w ? BAND[w[0]] : null;
+}
 function recommended(r) {
   if (!r) return [];
   const named = String(r['Kitaplar'] || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean);
-  if (named.length) return named.map(t => BOOKS.find(b => b.t.toLocaleLowerCase('tr') === t.toLocaleLowerCase('tr')) || { id: null, t });
-  const m = String(r['Seviye'] || '').match(/(\d+)\D+(\d+)/); if (!m) return [];
-  const lo = +m[1], hi = +m[2];
+  if (named.length) return named.map(t => BOOKS.find(b => b.id.toLowerCase() === t.toLowerCase() || b.t.toLocaleLowerCase('tr') === t.toLocaleLowerCase('tr')) || { id: null, t });
+  const bd = band(r); if (!bd) return [];
+  const [lo, hi] = bd;
   return BOOKS.filter(b => b.s >= lo - 3 && b.s <= hi + 2).sort((a, b) => Math.abs(a.s - lo) - Math.abs(b.s - lo)).slice(0, 5);
 }
 
