@@ -31,6 +31,8 @@ function setup() {
   HEAD.forEach(h => { if (have.indexOf(h) < 0) { sh.getRange(1, sh.getLastColumn() + 1).setValue(h).setFontWeight('bold'); have.push(h); } });
   if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'onSheetEdit'))
     ScriptApp.newTrigger('onSheetEdit').forSpreadsheet(p.getProperty('SHEET')).onEdit().create();
+  if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'notifyPending'))
+    ScriptApp.newTrigger('notifyPending').timeBased().everyMinutes(5).create();
   Logger.log('Klasör: https://drive.google.com/drive/folders/' + p.getProperty('FOLDER'));
   Logger.log('Tablo: https://docs.google.com/spreadsheets/d/' + p.getProperty('SHEET'));
 }
@@ -174,39 +176,52 @@ function reportPdf(g) {
 
 function onSheetEdit(e) {
   const sh = e.range.getSheet(); if (sh.getName() !== 'Testler' || e.range.getRow() < 2) return;
-  const h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0], col = n => h.indexOf(n) + 1;
-  if (e.range.getColumn() !== col('Durum')) return;
-  for (let r = e.range.getRow(); r < e.range.getRow() + e.range.getNumRows(); r++) {
-    const v = sh.getRange(r, 1, 1, h.length).getValues()[0], g = n => v[h.indexOf(n)];
-    if (String(g('Durum')).trim() !== 'hazır' || g('Bildirim')) continue;
-    const quiz = g('Tür') === 'kitap quizi';
-    // Puanlar boşsa bildirimi gönderme, Durum'u geri al.
-    if (quiz ? g('E /12') === '' : (g('A /20') === '' || g('E /12') === '' || g('Seviye') === '')) {
-      const c = sh.getRange(r, col('Durum')); c.setValue('bekliyor');
-      c.setNote('Bildirim gönderilmedi: önce puanları' + (quiz ? ' (E /12)' : ', Seviye ve Sonraki form') + ' doldurun, sonra Durum = hazır yapın.');
-      continue;
-    }
-    sh.getRange(r, col('Durum')).clearNote();
-    const name = g('Ad'), lvl = g('Seviye') || '-', books = bookList(g('Kitaplar')), note = g("Sara'nın notu");
-    const text = quiz
-      ? `Merhaba! ${name}, "${g('Form veya kitap')}" kitabının quizini tamamladı. Puan: ${g('E /12')}/12.\n` + (note ? `Not: ${note}\n` : '') + `\nBookoom: ${APP_URL}`
-      : `Merhaba! ${name} için Bookoom okuma raporu hazır. Raporun tamamı ekteki PDF dosyasında.\n\nBaşlangıç kitap seviyesi: ${lvl}\n` +
-        (books.length ? `Önerilen kitaplar: ${books.join(', ')}\n` : '') + (note ? `Not: ${note}\n` : '') +
-        (LV[g('Sonraki form')] ? `Sıradaki adım: ${LV[g('Sonraki form')]} formu (uygulamada hazır).\n` : '') +
-        `\nRaporu uygulamada da görebilirsiniz; testi yaptığınız telefonda Bookoom'u açın: ${APP_URL}\n\nBookoom`;
-    const att = quiz ? [] : [reportPdf(g)];
-    let done = '';
-    if (g('Veli e-posta')) {
-      MailApp.sendEmail(String(g('Veli e-posta')), quiz ? `Bookoom: ${name} quiz sonucu` : `Bookoom: ${name} için okuma raporu hazır`, text, { name: 'Bookoom', replyTo: EMAIL, attachments: att });
-      done = 'e-posta gönderildi ' + new Date().toLocaleString('tr-TR');
-    } else if (g('Veli telefon')) {
-      let ph = String(g('Veli telefon')).replace(/\D/g, ''); if (ph.startsWith('0')) ph = '90' + ph.slice(1); if (ph.length === 10) ph = '90' + ph;
-      const link = 'https://wa.me/' + ph + '?text=' + encodeURIComponent(text.replace(' Raporun tamamı ekteki PDF dosyasında.', ''));
-      MailApp.sendEmail(EMAIL, `Bookoom: ${name} veliye WhatsApp ile haber verin`, `Bu velinin e-postası yok. Bağlantıya dokunup mesajı WhatsApp'tan gönderin` + (att.length ? `, sonra ekteki PDF'i de WhatsApp'tan iletin` : '') + `:\n\n${link}`, { attachments: att });
-      done = 'WhatsApp bağlantısı Sara\'ya gönderildi ' + new Date().toLocaleString('tr-TR');
-    }
-    if (done) sh.getRange(r, col('Bildirim')).setValue(done);
+  const h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  if (e.range.getColumn() !== h.indexOf('Durum') + 1) return;
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try { for (let r = e.range.getRow(); r < e.range.getRow() + e.range.getNumRows(); r++) notifyRow(sh, h, r); } finally { lock.releaseLock(); }
+}
+
+// Her 5 dakikada bir: Durum = hazır olup henüz bildirilmemiş satırlara bildirim gönderir
+// (tablo Claude tarafından ya da başka bir yoldan güncellendiğinde de çalışır).
+function notifyPending() {
+  const sh = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET')).getSheetByName('Testler');
+  const v = sh.getDataRange().getValues(), h = v[0], iD = h.indexOf('Durum'), iB = h.indexOf('Bildirim');
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(10000)) return;
+  try { for (let i = 1; i < v.length; i++) if (String(v[i][iD]).trim() === 'hazır' && !v[i][iB]) notifyRow(sh, h, i + 1); } finally { lock.releaseLock(); }
+}
+
+function notifyRow(sh, h, r) {
+  const col = n => h.indexOf(n) + 1;
+  const v = sh.getRange(r, 1, 1, h.length).getValues()[0], g = n => v[h.indexOf(n)];
+  if (String(g('Durum')).trim() !== 'hazır' || g('Bildirim')) return;
+  const quiz = g('Tür') === 'kitap quizi';
+  // Puanlar boşsa bildirimi gönderme, Durum'u geri al.
+  if (quiz ? g('E /12') === '' : (g('A /20') === '' || g('E /12') === '' || g('Seviye') === '')) {
+    const c = sh.getRange(r, col('Durum')); c.setValue('bekliyor');
+    c.setNote('Bildirim gönderilmedi: önce puanları' + (quiz ? ' (E /12)' : ', Seviye ve Sonraki form') + ' doldurun, sonra Durum = hazır yapın.');
+    return;
   }
+  sh.getRange(r, col('Durum')).clearNote();
+  const name = g('Ad'), lvl = g('Seviye') || '-', books = bookList(g('Kitaplar')), note = g("Sara'nın notu");
+  const text = quiz
+    ? `Merhaba! ${name}, "${g('Form veya kitap')}" kitabının quizini tamamladı. Puan: ${g('E /12')}/12.\n` + (note ? `Not: ${note}\n` : '') + `\nBookoom: ${APP_URL}`
+    : `Merhaba! ${name} için Bookoom okuma raporu hazır. Raporun tamamı ekteki PDF dosyasında.\n\nBaşlangıç kitap seviyesi: ${lvl}\n` +
+      (books.length ? `Önerilen kitaplar: ${books.join(', ')}\n` : '') + (note ? `Not: ${note}\n` : '') +
+      (LV[g('Sonraki form')] ? `Sıradaki adım: ${LV[g('Sonraki form')]} formu (uygulamada hazır).\n` : '') +
+      `\nRaporu uygulamada da görebilirsiniz; testi yaptığınız telefonda Bookoom'u açın: ${APP_URL}\n\nBookoom`;
+  const att = quiz ? [] : [reportPdf(g)];
+  let done = '';
+  if (g('Veli e-posta')) {
+    MailApp.sendEmail(String(g('Veli e-posta')), quiz ? `Bookoom: ${name} quiz sonucu` : `Bookoom: ${name} için okuma raporu hazır`, text, { name: 'Bookoom', replyTo: EMAIL, attachments: att });
+    done = 'e-posta gönderildi ' + new Date().toLocaleString('tr-TR');
+  } else if (g('Veli telefon')) {
+    let ph = String(g('Veli telefon')).replace(/\D/g, ''); if (ph.startsWith('0')) ph = '90' + ph.slice(1); if (ph.length === 10) ph = '90' + ph;
+    const link = 'https://wa.me/' + ph + '?text=' + encodeURIComponent(text.replace(' Raporun tamamı ekteki PDF dosyasında.', ''));
+    MailApp.sendEmail(EMAIL, `Bookoom: ${name} veliye WhatsApp ile haber verin`, `Bu velinin e-postası yok. Bağlantıya dokunup mesajı WhatsApp'tan gönderin` + (att.length ? `, sonra ekteki PDF'i de WhatsApp'tan iletin` : '') + `:\n\n${link}`, { attachments: att });
+    done = 'WhatsApp bağlantısı Sara\'ya gönderildi ' + new Date().toLocaleString('tr-TR');
+  }
+  if (done) sh.getRange(r, col('Bildirim')).setValue(done);
 }
 
 // Bir satırın PDF'ini denemek için: satır numarasını yazıp çalıştırın; PDF Bookoom kayıtları klasörüne kaydedilir.
