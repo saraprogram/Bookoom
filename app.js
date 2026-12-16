@@ -151,6 +151,7 @@ function home() {
     box.insertAdjacentHTML('beforeend', `<div class="status wait">${esc(k.name)} ve bu telefondaki kayıtları silinsin mi?<div class="row" style="margin-top:8px"><button class="btn warn" data-yes>Evet, sil</button><button class="btn sec" data-no>Vazgeç</button></div></div>`);
     box.querySelector('[data-yes]').onclick = async () => {
       for (const id of Object.keys(S.tests)) if (S.tests[id].kid === k.id) { for (const key of await keys()) if (String(key).startsWith(id + '|')) await del(key); delete S.tests[id]; }
+      post({ kind: 'delete', kid: k.id, name: k.name }).catch(() => {});
       S.kids = S.kids.filter(x => x.id !== k.id); delete S.reports[k.id]; save(); render();
     };
     box.querySelector('[data-no]').onclick = () => render();
@@ -158,7 +159,7 @@ function home() {
   app.querySelector('#wipe').onclick = () => {
     const c = app.querySelector('#delall');
     c.innerHTML = `<span class="sm">Tüm çocuklar ve kayıtlar bu telefondan silinecek. Geri alınamaz.</span><span class="row" style="margin-top:8px"><button class="btn warn" id="yes">Evet, hepsini sil</button><button class="btn sec" id="no">Vazgeç</button></span>`;
-    c.querySelector('#yes').onclick = async () => { await clearAll(); localStorage.removeItem(KEY); S = { consent: null, kids: [], tests: {}, reports: {} }; go({ name: 'home' }); };
+    c.querySelector('#yes').onclick = async () => { S.kids.forEach(k => post({ kind: 'delete', kid: k.id, name: k.name }).catch(() => {})); await clearAll(); localStorage.removeItem(KEY); S = { consent: null, kids: [], tests: {}, reports: {} }; go({ name: 'home' }); };
     c.querySelector('#no').onclick = () => render();
   };
   if (API && Date.now() - lastSync > 20000) { lastSync = Date.now(); const before = JSON.stringify(S.reports); Promise.all([retryPending(), ...S.kids.map(fetchReports)]).then(() => { if (view.name === 'home' && JSON.stringify(S.reports) !== before) render(); }); }

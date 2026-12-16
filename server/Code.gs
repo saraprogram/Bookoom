@@ -49,6 +49,15 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (d.t !== TOKEN) return out({ ok: false, error: 'token' });
+    if (d.kind === 'delete') {
+      // Veli çocuğu uygulamadan sildi: satırlar ve kayıtlar silinmez, yalnızca işaretlenir; bildirim gitmez.
+      const sh = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET')).getSheetByName('Testler');
+      const v = sh.getDataRange().getValues(), h = v[0], iK = h.indexOf('Çocuk kodu'), iB = h.indexOf('Bildirim'), msg = 'Veli çocuğu uygulamadan sildi ' + new Date().toLocaleString('tr-TR');
+      let n = 0;
+      for (let i = 1; i < v.length; i++) if (String(v[i][iK]) === String(d.kid)) { sh.getRange(i + 1, iB + 1).setValue(msg); sh.getRange(i + 1, 1, 1, h.length).setBackground('#eeeeee').setFontColor('#888888'); n++; }
+      if (n) MailApp.sendEmail(EMAIL, `Bookoom: ${d.name} uygulamadan silindi`, `Bir veli ${d.name} (${d.kid}) kaydını uygulamadan sildi. Tablodaki ${n} satır gri yapıldı; kayıtlar Drive'da duruyor. Tamamen silmek isterseniz bunu siz yapın.`);
+      return out({ ok: true, rows: n });
+    }
     const folder = testFolder(d);
     if (d.kind === 'rec') {
       const blob = Utilities.newBlob(Utilities.base64Decode(d.b64), d.mime || 'audio/webm', String(d.file).slice(0, 80));
