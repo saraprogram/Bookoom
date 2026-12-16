@@ -11,8 +11,9 @@ const bookTitle = id => (BOOKS.find(b => b.id === id) || {}).t || id;
 const LV = { filiz: 'Filiz', yaprak: 'Yaprak', dal: 'Dal', agac: 'Ağaç', orman: 'Orman' };
 
 // ---------- local storage ----------
-let S = { consent: null, contact: null, kids: [], tests: {}, reports: {} };
+let S = { consent: null, contact: null, kids: [], tests: {}, reports: {}, questions: {} };
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+S.questions = S.questions || {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 let dbp;
 const db = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open('bookoom2', 1); r.onupgradeneeded = () => r.result.createObjectStore('rec'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
@@ -50,7 +51,7 @@ async function finish(test) {
 async function retryPending() { for (const id in S.tests) { const T = S.tests[id]; if (T.done && !T.sent) await finish(id); } }
 async function fetchReports(kid) {
   if (!API) return;
-  try { const r = await fetch(`${API}?t=${encodeURIComponent(API_TOKEN)}&kid=${encodeURIComponent(kid.id)}`); const j = await r.json(); if (j.ok) { S.reports[kid.id] = j.rows; save(); } } catch (e) {}
+  try { const r = await fetch(`${API}?t=${encodeURIComponent(API_TOKEN)}&kid=${encodeURIComponent(kid.id)}`); const j = await r.json(); if (j.ok) { S.reports[kid.id] = j.rows; if (j.questions) S.questions[kid.id] = j.questions.map(q => Object.assign(q, { seen: ((S.questions[kid.id] || []).find(o => o.q === q.q && o.a) || {}).seen })); save(); } } catch (e) {}
 }
 
 // ---------- speech + recording ----------
@@ -88,9 +89,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && vi
 function go(v) { stopAll(); view = v; render(); window.scrollTo(0, 0); }
 document.getElementById('home').onclick = e => { e.preventDefault(); go({ name: 'home' }); };
 function render() {
+  if (view.name === 'login') return loginView();
   if (!S.consent) return welcome();
   if (!S.contact && view.name !== 'contact') return contactForm();
-  ({ home, kid: kidForm, test: testView, report, contact: contactForm, books: booksView }[view.name] || home)();
+  if (view.name === 'books') view = { name: 'dash', kid: view.kid, tab: 'kitaplar' };
+  ({ home, kid: kidForm, test: testView, report, contact: contactForm, dash }[view.name] || home)();
 }
 
 function welcome() {
@@ -104,7 +107,9 @@ function welcome() {
   <li><b>Ne kadar süre?</b> Test dönemi bitince silinir.</li>
   <li><b>Silme:</b> Uygulamadan çocuğu silebilir, bookoom.kids@gmail.com adresine yazarak kayıtların silinmesini isteyebilirsiniz.</li></ul></div>
   <label class="check" style="margin-top:12px"><input type="checkbox" id="ok"> Velisi olarak bu bilgileri okudum ve çocuğumun okuma kayıtlarının yukarıdaki amaçla alınmasına onay veriyorum.</label>
-  <p style="margin-top:12px"><button class="btn" id="go" disabled>Başlayalım</button></p></div>`;
+  <p style="margin-top:12px"><button class="btn" id="go" disabled>Başlayalım</button></p></div>
+  <p class="sm">Daha önce başka bir telefonda kayıt oldunuz mu? <button class="linkbtn" id="lg">E-posta ile giriş yapın</button></p>`;
+  app.querySelector('#lg').onclick = () => go({ name: 'login' });
   const ok = app.querySelector('#ok'), b = app.querySelector('#go');
   ok.onchange = () => b.disabled = !ok.checked;
   b.onclick = () => { S.consent = { at: new Date().toISOString() }; save(); go({ name: S.kids.length ? 'home' : 'kid' }); };
@@ -128,8 +133,9 @@ function home() {
     else if (st.pending) status = `<div class="status wait">${st.pending.sent ? 'Raporunuz hazırlanıyor. Bookoom ekibi kayıtları dinliyor.' : 'Kayıtlar henüz gönderilemedi. İnternete bağlanınca otomatik gönderilecek.'}</div>`;
     else if (st.nextForm) { status = `<div class="status">Yeni form hazır: <b>${LV[st.nextForm]}</b></div>`; action = `<button class="btn" data-new="${k.id}" data-f="${st.nextForm}">${LV[st.nextForm]} formunu başlat</button>`; }
     else if (!st.tests.length) action = `<button class="btn" data-new="${k.id}">Okuma kontrolü başlat</button>`;
-    if (st.last) action += `<button class="btn sec" data-r="${k.id}">Raporu gör</button>`;
-    action += `<button class="btn sec" data-b="${k.id}">Kitaplarım</button>`;
+    const unread = (S.questions[k.id] || []).some(q => q.a && !q.seen);
+    action += `<button class="btn ${action ? 'sec' : ''}" data-d="${k.id}">${esc(k.name)} panosu${unread ? ' • yeni cevap' : ''}</button>`;
+    if (st.last) action += `<button class="btn sec" data-r="${k.id}">Son rapor</button>`;
     return `<div class="card stack"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(k.name)}</h2><span class="mute sm">${k.grade}. sınıf${st.last && st.last['Seviye'] ? ` · Seviye: <b>${esc(st.last['Seviye'])}</b>` : ''}</span></div>
     <button class="btn sec" data-del="${k.id}" aria-label="${esc(k.name)} adlı çocuğu sil">Sil</button></div>${status}${action ? `<div class="row">${action}</div>` : ''}</div>`;
   }).join('');
@@ -144,7 +150,7 @@ function home() {
   app.querySelectorAll('[data-new]').forEach(b => b.onclick = () => newTest(b.dataset.new, b.dataset.f));
   app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => go({ name: 'test', id: b.dataset.t }));
   app.querySelectorAll('[data-r]').forEach(b => b.onclick = () => go({ name: 'report', kid: b.dataset.r }));
-  app.querySelectorAll('[data-b]').forEach(b => b.onclick = () => go({ name: 'books', kid: b.dataset.b }));
+  app.querySelectorAll('[data-d]').forEach(b => b.onclick = () => go({ name: 'dash', kid: b.dataset.d }));
   app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
     const k = S.kids.find(x => x.id === b.dataset.del), box = b.closest('.card');
     b.disabled = true;
@@ -159,10 +165,10 @@ function home() {
   app.querySelector('#wipe').onclick = () => {
     const c = app.querySelector('#delall');
     c.innerHTML = `<span class="sm">Tüm çocuklar ve kayıtlar bu telefondan silinecek. Geri alınamaz.</span><span class="row" style="margin-top:8px"><button class="btn warn" id="yes">Evet, hepsini sil</button><button class="btn sec" id="no">Vazgeç</button></span>`;
-    c.querySelector('#yes').onclick = async () => { S.kids.forEach(k => post({ kind: 'delete', kid: k.id, name: k.name }).catch(() => {})); await clearAll(); localStorage.removeItem(KEY); S = { consent: null, kids: [], tests: {}, reports: {} }; go({ name: 'home' }); };
+    c.querySelector('#yes').onclick = async () => { S.kids.forEach(k => post({ kind: 'delete', kid: k.id, name: k.name }).catch(() => {})); await clearAll(); localStorage.removeItem(KEY); S = { consent: null, kids: [], tests: {}, reports: {}, questions: {} }; go({ name: 'home' }); };
     c.querySelector('#no').onclick = () => render();
   };
-  if (API && Date.now() - lastSync > 20000) { lastSync = Date.now(); const before = JSON.stringify(S.reports); Promise.all([retryPending(), ...S.kids.map(fetchReports)]).then(() => { if (view.name === 'home' && JSON.stringify(S.reports) !== before) render(); }); }
+  if (API && Date.now() - lastSync > 20000) { lastSync = Date.now(); const before = JSON.stringify(S.reports); Promise.all([registerKids(), retryPending(), ...S.kids.map(fetchReports)]).then(() => { if (view.name === 'home' && JSON.stringify(S.reports) !== before) render(); }); }
 }
 
 function contactForm() {
@@ -179,7 +185,7 @@ function contactForm() {
     if (!email && !phone) { err.textContent = 'Lütfen e-posta veya telefon numarası yazın.'; return; }
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'E-posta adresi doğru görünmüyor.'; return; }
     if (!email && phone.replace(/\D/g, '').length < 10) { err.textContent = 'Telefon numarası eksik görünüyor.'; return; }
-    S.contact = { email, phone }; save(); go({ name: S.kids.length ? 'home' : 'kid' });
+    S.contact = { email, phone }; S.kids.forEach(k => k.reg = false); save(); go({ name: S.kids.length ? 'home' : 'kid' });
   };
   const cb = app.querySelector('#c'); if (cb) cb.onclick = () => go({ name: 'home' });
 }
@@ -304,6 +310,164 @@ function quizView(T) {
   }
 }
 
+// ---------- pano (dashboard) ----------
+const FIT = (b, bd) => !bd || b.s == null ? '' : b.s < bd[0] - 3 ? 'Rahat okur' : b.s > bd[1] + 2 ? 'Biraz zorlar' : 'Tam seviyesinde';
+const DEPTH = { hafif: 'Kolay takip edilir', orta: 'Düşündürür', derin: 'Derin' };
+const LVL_OF = s => s < 15 ? 'Tohum' : s < 30 ? 'Filiz' : s < 45 ? 'Yaprak' : s < 60 ? 'Dal' : s < 75 ? 'Ağaç' : s < 90 ? 'Orman' : 'Gökyüzü';
+const UNDERSTOOD = e => e == null || e === '' ? '' : +e >= 10 ? 'Çok iyi anladı' : +e >= 7 ? 'İyi anladı' : 'Biraz zorlandı';
+const trDate = x => { const d = new Date(x); return isNaN(d) ? String(x || '').slice(0, 10) : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }); };
+const TABS = [['gelisim', 'Gelişim'], ['kitaplar', 'Kitaplar'], ['notlar', 'Notlar'], ['sorular', 'Sorular']];
+
+function dash() {
+  const kid = S.kids.find(k => k.id === view.kid); if (!kid) return go({ name: 'home' });
+  const tabId = view.tab || 'gelisim', st = kidStatus(kid);
+  const body = { gelisim: progressHtml, kitaplar: booksHtml, notlar: notesHtml, sorular: questionsHtml }[tabId](kid, st);
+  app.innerHTML = `<h1 style="margin-bottom:2px">${esc(kid.name)}</h1><p class="mute sm">${kid.grade}. sınıf${st.last && st.last['Seviye'] ? ` · Seviye: <b>${esc(st.last['Seviye'])}</b>` : ''}</p>
+  <div class="tabs" role="tablist">${TABS.map(([id, n]) => `<button role="tab" aria-selected="${id === tabId}" data-tab="${id}">${n}${id === 'sorular' && (S.questions[kid.id] || []).some(q => q.a && !q.seen) ? ' •' : ''}</button>`).join('')}</div>
+  <div id="tabbody">${body}</div>
+  <p style="margin-top:16px"><button class="btn sec" id="h">Ana sayfa</button></p>`;
+  app.querySelector('#h').onclick = () => go({ name: 'home' });
+  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => go({ name: 'dash', kid: kid.id, tab: b.dataset.tab }));
+  ({ gelisim: bindProgress, kitaplar: bindBooks, notlar: () => {}, sorular: bindQuestions }[tabId])(kid, st);
+  if (tabId === 'sorular') { (S.questions[kid.id] || []).forEach(q => { if (q.a) q.seen = true; }); save(); }
+  if (!view.fresh) { view.fresh = true; const before = JSON.stringify([S.reports[kid.id], S.questions[kid.id]]); fetchReports(kid).then(() => { if (view.name === 'dash' && view.kid === kid.id && JSON.stringify([S.reports[kid.id], S.questions[kid.id]]) !== before) render(); }); }
+}
+
+function progressHtml(kid, st) {
+  const rows = (S.reports[kid.id] || []).filter(r => r['Durum'] === 'hazır');
+  const checks = rows.filter(r => r['Tür'] !== 'kitap quizi'), quizzes = rows.filter(r => r['Tür'] === 'kitap quizi');
+  let next = '';
+  if (st.open) next = `<div class="status wait">Yarım kalan test: ${LV[st.open.form]} formu</div><button class="btn" data-t="${st.open.id}">Teste devam et</button>`;
+  else if (st.pending) next = `<div class="status wait">Raporunuz hazırlanıyor. Bookoom ekibi kayıtları dinliyor.</div>`;
+  else if (st.nextForm) next = `<div class="status">Sıradaki adım: <b>${LV[st.nextForm]} formu</b></div><button class="btn" data-new="${kid.id}" data-f="${st.nextForm}">${LV[st.nextForm]} formunu başlat</button>`;
+  else if (!st.tests.length) next = `<button class="btn" data-new="${kid.id}">Okuma kontrolü başlat</button>`;
+  else next = `<div class="status">Önerilen kitaplarla devam edin; her kitaptan sonra quizi yapın.</div>`;
+  const n = x => x === '' || x == null ? null : +String(x).replace('%', '').replace(',', '.');
+  const pts = checks.map(r => ({ d: r['Zaman'], form: String(r['Form veya kitap'] || '').replace(/ formu$/, ''), E: n(r['E /12']), DDS: n(r['DDS']), ACC: n(r['Doğruluk %']), lvl: r['Seviye'] }));
+  let chart = '';
+  if (pts.length >= 2) {
+    const W = 320, H = 150, x = i => 30 + i * (W - 50) / (pts.length - 1), y = v => 120 - v * 100;
+    const line = (f, c) => { const p = pts.map((q, i) => f(q) == null ? null : [x(i), y(f(q))]).filter(Boolean); return p.length ? `<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${p.map(a => a.join(',')).join(' ')}"/>${p.map(a => `<circle cx="${a[0]}" cy="${a[1]}" r="4" fill="${c}"/>`).join('')}` : ''; };
+    chart = `<svg viewBox="0 0 ${W} ${H}" class="rp-map" style="max-width:420px" role="img" aria-label="Anlama ve okuma hızı gelişimi">
+      <line x1="30" y1="20" x2="30" y2="120" stroke="var(--line)"/><line x1="30" y1="120" x2="${W - 10}" y2="120" stroke="var(--line)"/>
+      ${line(q => q.E == null ? null : q.E / 12, 'var(--leaf)')}${line(q => q.DDS == null ? null : Math.min(1, q.DDS / 120), 'var(--sun)')}
+      ${pts.map((q, i) => `<text x="${x(i)}" y="138" text-anchor="middle" font-size="10" fill="var(--mute)">${esc(q.form)}</text>`).join('')}</svg>
+      <p class="sm mute"><span class="rp-dot" style="background:var(--leaf)"></span>anlama <span class="rp-dot" style="background:var(--sun);margin-left:10px"></span>okuma hızı</p>`;
+  }
+  const qAvg = quizzes.length ? quizzes.reduce((s, r) => s + (+r['E /12'] || 0), 0) / quizzes.length : null;
+  return `<div class="card stack"><h3>Şu an</h3>${st.last ? `<div class="rp-lvl"><span class="mute sm">Kitap seviyesi</span><b>${esc(st.last['Seviye'] || 'belirleniyor')}</b></div>` : '<p class="sm">İlk okuma kontrolünden sonra seviye burada görünür.</p>'}
+    ${next}${st.last ? `<div class="row"><button class="btn sec" data-r="${kid.id}">Son raporu gör</button></div>` : ''}</div>
+  <div class="card"><h3>Okuma kontrolleri</h3>${pts.length ? chart + pts.slice().reverse().map(q => `<div class="tl"><b>${esc(trDate(q.d))} · ${esc(q.form)} formu</b><span class="sm">Anlama ${q.E ?? '–'}/12 · Doğruluk %${q.ACC ?? '–'}${q.DDS != null ? ` · Dakikada ${q.DDS} kelime` : ''}${q.lvl ? ` · Seviye: ${esc(q.lvl)}` : ''}</span></div>`).join('') : '<p class="sm mute">Henüz değerlendirilmiş okuma kontrolü yok.</p>'}</div>
+  <div class="card"><h3>Okunan kitaplar</h3>${quizzes.length ? `<p class="sm"><b>${quizzes.length}</b> kitap okundu${qAvg != null ? ` · genel olarak <b>${UNDERSTOOD(qAvg).toLocaleLowerCase('tr')}</b>` : ''}.</p>` + quizzes.slice().reverse().map(r => `<div class="tl"><b>${esc(r['Form veya kitap'])}</b><span class="sm">${esc(trDate(r['Zaman']))} · ${UNDERSTOOD(r['E /12'])}</span></div>`).join('') : '<p class="sm mute">Bir kitabı bitirince Kitaplar bölümünden "Bu kitabı bitirdim"e basın.</p>'}</div>`;
+}
+function bindProgress(kid) {
+  app.querySelectorAll('[data-new]').forEach(b => b.onclick = () => newTest(b.dataset.new, b.dataset.f));
+  app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => go({ name: 'test', id: b.dataset.t }));
+  app.querySelectorAll('[data-r]').forEach(b => b.onclick = () => go({ name: 'report', kid: b.dataset.r }));
+}
+
+function booksHtml(kid, st) {
+  const rec = recommended(st.last), recIds = rec.map(b => b.id), bd = band(st.last);
+  const quizzes = Object.values(S.tests).filter(t => t.kid === kid.id && t.kind === 'quiz'), rows = S.reports[kid.id] || [];
+  const state = b => {
+    const q = quizzes.filter(t => t.book === b.id).sort((x, y) => y.started.localeCompare(x.started))[0];
+    const row = q ? rows.find(r => r['Test kodu'] === q.label) : rows.find(r => r['Tür'] === 'kitap quizi' && r['Form veya kitap'] === b.t && r['Durum'] === 'hazır');
+    if (row && row['Durum'] === 'hazır') return `<div class="status"><b>Okudu</b> · ${UNDERSTOOD(row['E /12'])}${row["Sara'nın notu"] ? ' · ' + esc(row["Sara'nın notu"]) : ''}</div>`;
+    if (!q) return '';
+    if (!q.done) return `<div class="status wait">Yarım kalan quiz</div>`;
+    return `<div class="status wait">Okudu · quiz değerlendiriliyor</div>`;
+  };
+  const card = b => {
+    const q = quizzes.find(t => t.book === b.id && !t.done), fit = FIT(b, bd);
+    return `<div class="card stack"><div><h2 style="margin:0;font-size:19px">${esc(b.t)}</h2>
+    <div class="row" style="gap:6px;margin-top:6px">${recIds.includes(b.id) && st.last ? '<span class="pill">Önerilen</span>' : ''}${fit ? `<span class="pill ${fit === 'Biraz zorlar' ? 'p-hard' : fit === 'Rahat okur' ? 'p-easy' : ''}">${fit}</span>` : ''}${b.ul ? `<span class="pill p-soft">${DEPTH[b.ul] || esc(b.ul)}</span>` : ''}</div></div>${state(b)}
+    ${b.id && QUIZ[b.id] ? `<div class="row">${q ? `<button class="btn" data-t="${q.id}">Quize devam et</button>` : `<button class="btn" data-q="${b.id}">Bu kitabı bitirdim</button>`}${WP[b.id] ? `<button class="btn sec" data-w="${b.id}">Kelime oyunu</button>` : ''}</div>` : ''}</div>`;
+  };
+  const others = BOOKS.filter(b => !recIds.includes(b.id)).sort((a, b) => a.s - b.s), groups = {};
+  others.forEach(b => (groups[LVL_OF(b.s)] = groups[LVL_OF(b.s)] || []).push(b));
+  return `<p class="sm">Kitabı bitirince "Bu kitabı bitirdim"e basın: uygulama 5 soruyu sesli sorar ve cevapları Bookoom'a gönderir.</p>
+  <details class="card sm"><summary><b>Etiketler ne anlama geliyor?</b></summary><ul class="rp-ul"><li><b>Tam seviyesinde:</b> çocuğunuzun seviyesine uygun.</li><li><b>Rahat okur:</b> seviyesinin altında; keyifle, hızlı okur.</li><li><b>Biraz zorlar:</b> seviyesinin üstünde; birlikte okumanız iyi olur.</li><li><b>Kolay takip edilir / Düşündürür / Derin:</b> hikâyeyi anlamanın ne kadar düşünme gerektirdiği.</li></ul></details>
+  ${rec.length && st.last ? `<h3>Önerilen kitaplar</h3>${rec.map(card).join('')}` : `<p class="status wait">Rapor hazır olunca seviyeye uygun kitaplar burada en üstte görünecek.</p>`}
+  <h3 style="margin-top:18px">Tüm kitaplar</h3>${Object.keys(groups).map(g => `<p class="mute sm" style="margin:10px 0 4px"><b>${g} seviyesi</b></p>${groups[g].map(card).join('')}`).join('')}
+  <div class="card stack" id="req"><h3>Listede olmayan bir kitap mı?</h3><p class="sm">Okumak istediğiniz kitabı yazın; Bookoom inceleyip listeye ekler.</p>
+  <div><label for="bt">Kitap adı</label><input type="text" id="bt" maxlength="200"></div><div><label for="ba">Yazar (biliyorsanız)</label><input type="text" id="ba" maxlength="200"></div>
+  <div><label for="bn">Not (isteğe bağlı)</label><input type="text" id="bn" maxlength="500"></div><p id="bm" class="sm"></p><div><button class="btn sec" id="bs">Kitap isteği gönder</button></div></div>`;
+}
+function bindBooks(kid) {
+  app.querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
+    const id = uid(), d = new Date();
+    S.tests[id] = { id, kid: kid.id, kind: 'quiz', book: b.dataset.q, label: `${d.toISOString().slice(0, 10)} quiz ${b.dataset.q} ${id.slice(-4)}`, started: d.toISOString(), step: 'qintro', i: 0, done: false, up: {} };
+    save(); go({ name: 'test', id });
+  });
+  app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => go({ name: 'test', id: b.dataset.t }));
+  app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => go({ name: 'test', id: null, wp: b.dataset.w, kid: kid.id }));
+  const bs = app.querySelector('#bs'), m = app.querySelector('#bm');
+  bs.onclick = async () => {
+    const title = app.querySelector('#bt').value.trim(); if (!title) { m.textContent = 'Lütfen kitabın adını yazın.'; return; }
+    bs.disabled = true; m.textContent = 'Gönderiliyor…';
+    try { await post({ kind: 'bookreq', kid: kid.id, name: kid.name, email: (S.contact || {}).email || '', title, author: app.querySelector('#ba').value.trim(), note: app.querySelector('#bn').value.trim() }); m.textContent = 'Teşekkürler! İsteğiniz Bookoom\'a ulaştı.'; ['#bt', '#ba', '#bn'].forEach(s => app.querySelector(s).value = ''); }
+    catch (e) { m.textContent = 'Gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.'; }
+    bs.disabled = false;
+  };
+}
+
+function notesHtml(kid) {
+  const rows = (S.reports[kid.id] || []).filter(r => r['Durum'] === 'hazır' && String(r["Sara'nın notu"] || '').trim()).slice().reverse();
+  return rows.length ? rows.map(r => `<div class="card"><p class="mute sm" style="margin:0 0 4px">${esc(trDate(r['Zaman']))} · ${r['Tür'] === 'kitap quizi' ? 'Kitap: ' + esc(r['Form veya kitap']) : 'Okuma kontrolü: ' + esc(r['Form veya kitap'])}</p><p style="margin:0">${esc(r["Sara'nın notu"])}</p></div>`).join('')
+    : '<div class="card"><p class="sm mute">Bookoom\'un notları her rapordan ve kitap quizinden sonra burada birikir.</p></div>';
+}
+
+function questionsHtml(kid) {
+  const qs = (S.questions[kid.id] || []).slice().reverse();
+  return `<div class="card stack"><h3>Bookoom'a sorun</h3><p class="sm">Çocuğunuzun okuması, kitaplar veya raporla ilgili her şeyi sorabilirsiniz. <b>24 saat içinde</b> yanıtlıyoruz; cevap buraya ve e-postanıza gelir.</p>
+  <div><label for="qt">Sorunuz</label><textarea id="qt" rows="4" maxlength="2000"></textarea></div><p id="qm" class="sm"></p><div><button class="btn" id="qs">Gönder</button></div></div>
+  ${qs.map(q => `<div class="card"><p class="mute sm" style="margin:0 0 4px">${esc(trDate(q.at))}</p><p><b>${esc(q.q)}</b></p>${q.a ? `<div class="answer"><span class="mute sm">Bookoom'un cevabı</span><p style="margin:2px 0 0">${esc(q.a)}</p></div>` : '<div class="status wait">Cevap bekleniyor (24 saat içinde)</div>'}</div>`).join('')}`;
+}
+function bindQuestions(kid) {
+  const b = app.querySelector('#qs'), m = app.querySelector('#qm');
+  b.onclick = async () => {
+    const text = app.querySelector('#qt').value.trim(); if (!text) { m.textContent = 'Lütfen sorunuzu yazın.'; return; }
+    b.disabled = true; m.textContent = 'Gönderiliyor…';
+    try {
+      await post({ kind: 'question', kid: kid.id, name: kid.name, email: (S.contact || {}).email || '', phone: (S.contact || {}).phone || '', text });
+      (S.questions[kid.id] = S.questions[kid.id] || []).push({ at: new Date().toISOString(), q: text, a: '' }); save(); go({ name: 'dash', kid: kid.id, tab: 'sorular' });
+    } catch (e) { m.textContent = 'Gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.'; b.disabled = false; }
+  };
+}
+
+// ---------- e-posta ile giriş ----------
+function loginView() {
+  app.innerHTML = `<h1>E-posta ile giriş</h1><div class="card stack">
+  <p>Bookoom'u başka bir telefonda kullandıysanız, aynı e-posta adresini yazın. Size bir giriş bağlantısı göndereceğiz; şifre yok.</p>
+  <div><label for="le">E-posta</label><input type="text" id="le" inputmode="email" autocomplete="email" placeholder="ornek@gmail.com"></div>
+  <p id="lm" class="sm"></p><div class="row"><button class="btn" id="ls">Bağlantı gönder</button><button class="btn sec" id="lc">Vazgeç</button></div></div>`;
+  const b = app.querySelector('#ls'), m = app.querySelector('#lm');
+  app.querySelector('#lc').onclick = () => go({ name: 'home' });
+  b.onclick = async () => {
+    const email = app.querySelector('#le').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { m.textContent = 'E-posta adresi doğru görünmüyor.'; return; }
+    b.disabled = true; m.textContent = 'Gönderiliyor…';
+    try { await post({ kind: 'login', email }); m.innerHTML = `<b>Bağlantı gönderildi.</b> ${esc(email)} adresine gelen e-postadaki bağlantıyı <b>bu telefonda</b> açın (30 dakika geçerli). E-posta gelmediyse önemsiz (spam) klasörüne bakın.`; }
+    catch (e) { m.textContent = 'Gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.'; b.disabled = false; }
+  };
+}
+async function checkLoginLink() {
+  const token = new URLSearchParams(location.search).get('giris'); if (!token) return;
+  history.replaceState(null, '', location.pathname);
+  app.innerHTML = '<p class="status wait">Giriş yapılıyor…</p>';
+  try {
+    const j = await post({ kind: 'verify', token });
+    S.consent = S.consent || { at: new Date().toISOString(), via: 'giriş' };
+    S.contact = { email: j.email, phone: (S.contact || {}).phone || j.phone || '' };
+    j.kids.forEach(k => { if (!S.kids.some(x => x.id === k.id)) S.kids.push(Object.assign(k, { reg: true })); });
+    save(); lastSync = 0; go({ name: 'home' });
+  } catch (e) { app.innerHTML = '<div class="card"><p>Bu giriş bağlantısının süresi dolmuş veya daha önce kullanılmış.</p><button class="btn" id="again">Yeni bağlantı iste</button></div>'; app.querySelector('#again').onclick = () => go({ name: 'login' }); }
+}
+async function registerKids() {
+  if (!API || !S.contact) return;
+  for (const k of S.kids) if (!k.reg) { try { await post({ kind: 'kid', kid: k.id, name: k.name, grade: k.grade, email: S.contact.email || '', phone: S.contact.phone || '' }); k.reg = true; save(); } catch (e) {} }
+}
+
 function report() {
   const kid = S.kids.find(k => k.id === view.kid); if (!kid) return go({ name: 'home' });
   const rows = (S.reports[kid.id] || []).filter(r => r['Durum'] === 'hazır' && r['Tür'] !== 'kitap quizi'), r = rows[rows.length - 1];
@@ -374,8 +538,8 @@ function report() {
   <div class="card"><h3>Önerilen kitaplar</h3>${books.length ? books.map(b => `<div class="book"><b>${esc(b.t)}</b>${b.s != null ? `<span class="pill">Bookoom ${b.s}${b.ul ? ' · ' + esc(b.ul) : ''}</span>` : ''}</div>`).join('') : '<p class="sm mute">Kitap önerileri yakında.</p>'}</div>
   ${det.length ? `<details class="card"><summary><b>Ayrıntılı puanlar</b></summary>${det.map(x => `<div class="rp-sec">${x}</div>`).join('')}</details>` : ''}
   <p class="sm mute">Puanlar ses kayıtları dinlenerek verildi. Eşikler geçicidir. Bu bir tarama sonucudur, tanı değildir.</p>
-  <p class="row"><button class="btn" id="bk">Kitaplarım</button><button class="btn sec" id="h">Ana sayfa</button></p>`;
-  app.querySelector('#bk').onclick = () => go({ name: 'books', kid: kid.id });
+  <p class="row"><button class="btn" id="bk">Panoya dön</button><button class="btn sec" id="h">Ana sayfa</button></p>`;
+  app.querySelector('#bk').onclick = () => go({ name: 'dash', kid: kid.id });
   app.querySelector('#h').onclick = () => go({ name: 'home' });
   const b = app.querySelector('#nf'); if (b) b.onclick = () => newTest(kid.id, nf);
 }
@@ -395,39 +559,6 @@ function recommended(r) {
   return BOOKS.filter(b => b.s >= lo - 3 && b.s <= hi + 2).sort((a, b) => Math.abs(a.s - lo) - Math.abs(b.s - lo)).slice(0, 5);
 }
 
-function booksView() {
-  const kid = S.kids.find(k => k.id === view.kid); if (!kid) return go({ name: 'home' });
-  const st = kidStatus(kid), rec = recommended(st.last), recIds = rec.map(b => b.id);
-  const quizzes = Object.values(S.tests).filter(t => t.kid === kid.id && t.kind === 'quiz');
-  const rows = S.reports[kid.id] || [];
-  const state = b => {
-    const q = quizzes.filter(t => t.book === b.id).sort((x, y) => y.started.localeCompare(x.started))[0];
-    if (!q) return '';
-    if (!q.done) return `<div class="status wait">Yarım kalan quiz</div>`;
-    const row = rows.find(r => r['Test kodu'] === q.label);
-    if (row && row['Durum'] === 'hazır') return `<div class="status">Quiz puanı: <b>${esc(row['E /12'])}/12</b>${row["Sara'nın notu"] ? ' · ' + esc(row["Sara'nın notu"]) : ''}</div>`;
-    return `<div class="status wait">Quiz gönderildi, puanlanıyor.</div>`;
-  };
-  const card = b => {
-    const q = quizzes.find(t => t.book === b.id && !t.done);
-    return `<div class="card stack"><div><h2 style="margin:0;font-size:19px">${esc(b.t)}</h2>${b.id && recIds.includes(b.id) && st.last ? '<span class="pill">Önerilen</span>' : ''}</div>${state(b)}
-    ${b.id && QUIZ[b.id] ? `<div class="row">${q ? `<button class="btn" data-t="${q.id}">Quize devam et</button>` : `<button class="btn" data-q="${b.id}">Bu kitabı bitirdim</button>`}${WP[b.id] ? `<button class="btn sec" data-w="${b.id}">Kelime oyunu</button>` : ''}</div>` : ''}</div>`;
-  };
-  const others = BOOKS.filter(b => !recIds.includes(b.id));
-  app.innerHTML = `<h1>${esc(kid.name)} için kitaplar</h1>
-  <p class="sm">Kitabı bitirince "Bu kitabı bitirdim"e basın. Uygulama 5 soruyu sesli soracak, çocuğun cevaplarını kaydedip Bookoom'a gönderecek. Kitapları kendiniz edinebilir veya Bookoom'dan ödünç isteyebilirsiniz.</p>
-  ${rec.length ? `<h3>Önerilen kitaplar</h3>${rec.map(card).join('')}<h3>Diğer kitaplar</h3>` : `<p class="status wait">Rapor hazır olunca seviyeye uygun kitaplar burada en üstte görünecek.</p>`}
-  ${others.map(card).join('')}
-  <p><button class="btn sec" id="h">Ana sayfa</button></p>`;
-  app.querySelector('#h').onclick = () => go({ name: 'home' });
-  app.querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
-    const id = uid(), d = new Date();
-    S.tests[id] = { id, kid: kid.id, kind: 'quiz', book: b.dataset.q, label: `${d.toISOString().slice(0, 10)} quiz ${b.dataset.q} ${id.slice(-4)}`, started: d.toISOString(), step: 'qintro', i: 0, done: false, up: {} };
-    save(); go({ name: 'test', id });
-  });
-  app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => go({ name: 'test', id: b.dataset.t }));
-  app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => go({ name: 'test', id: null, wp: b.dataset.w, kid: kid.id }));
-}
 
 function wordPlay(bookId, onDone) {
   const cards = WP[bookId] || []; let i = 0;
@@ -447,5 +578,5 @@ function wordPlay(bookId, onDone) {
   show();
 }
 
-render();
+if (new URLSearchParams(location.search).get('giris')) checkLoginLink(); else render();
 }

@@ -78,3 +78,15 @@ input[type=text],select,textarea{font:16px Lexend,sans-serif;width:100%;min-heig
 .rp-q{border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}.rp-p{font-weight:600;color:var(--leaf)}
 details.card summary{cursor:pointer;min-height:32px}
 .book .pill{margin-left:8px}
+/* pano */
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:10px 0 14px;border-bottom:2px solid var(--line)}
+.tabs button{font:600 15px Lexend,sans-serif;min-height:46px;padding:8px 14px;border:0;background:none;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--leaf);border-bottom-color:var(--leaf)}
+.tabs button:focus-visible,.linkbtn:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.linkbtn{font:inherit;color:var(--leaf);background:none;border:0;padding:4px 0;text-decoration:underline;cursor:pointer;min-height:44px}
+.pill.p-easy{background:light-dark(#e8f0fb,#1b2a3d);color:light-dark(#2a5ea8,#8db7ef)}
+.pill.p-hard{background:light-dark(#fff3d6,#3a2f12);color:light-dark(#9a6400,#f0b545)}
+.pill.p-soft{background:none;border:1px solid var(--line);color:var(--mute);font-weight:400}
+.tl{display:flex;flex-direction:column;border-top:1px solid var(--line);padding:8px 0}
+.answer{background:var(--leaf2);border-radius:10px;padding:10px 12px}
+textarea{min-height:96px;resize:vertical}

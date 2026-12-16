@@ -15,6 +15,23 @@ const HEAD = ['Zaman', 'Çocuk kodu', 'Ad', 'Sınıf', 'Test kodu', 'Tür', 'For
   'Durum', 'A /20', 'B /10', 'C /20', 'DDS', 'Doğruluk %', 'E /12', 'Çıkarım /6', 'Seviye', 'Anlama yükü', 'Sonraki form', 'Kitaplar', 'Sara\'nın notu',
   'Veli e-posta', 'Veli telefon', 'Bildirim', 'Ayrıntılar'];
 
+const TABS = {
+  'Çocuklar': ['Kayıt zamanı', 'Çocuk kodu', 'Ad', 'Sınıf', 'Veli e-posta', 'Veli telefon', 'Durum'],
+  'Sorular': ['Zaman', 'Soru kodu', 'Çocuk kodu', 'Ad', 'Veli e-posta', 'Veli telefon', 'Soru', 'Cevap', 'Durum', 'Bildirim'],
+  'Kitap istekleri': ['Zaman', 'Çocuk kodu', 'Ad', 'Veli e-posta', 'Kitap adı', 'Yazar', 'Not', 'Durum']
+};
+const book = () => SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET'));
+function tab(name) {
+  const ss = book(); let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name); sh.appendRow(TABS[name]); sh.setFrozenRows(1); sh.getRange(1, 1, 1, TABS[name].length).setFontWeight('bold');
+    if (name === 'Sorular') sh.getRange('I2:I1000').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['bekliyor', 'onaylandı'], true).build());
+  }
+  return sh;
+}
+const rowsOf = sh => { const v = sh.getDataRange().getValues(), h = v[0]; return { h, rows: v.slice(1).map((r, i) => { const o = { _r: i + 2 }; h.forEach((k, j) => o[k] = r[j]); return o; }) }; };
+const append = (sh, val) => { const h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0]; sh.appendRow(h.map(k => k in val ? val[k] : '')); };
+
 function setup() {
   const p = PropertiesService.getScriptProperties();
   if (!p.getProperty('FOLDER')) p.setProperty('FOLDER', DriveApp.createFolder('Bookoom kayıtları').getId());
@@ -29,6 +46,7 @@ function setup() {
   const sh = SpreadsheetApp.openById(p.getProperty('SHEET')).getSheetByName('Testler');
   const have = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
   HEAD.forEach(h => { if (have.indexOf(h) < 0) { sh.getRange(1, sh.getLastColumn() + 1).setValue(h).setFontWeight('bold'); have.push(h); } });
+  Object.keys(TABS).forEach(tab);
   if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'onSheetEdit'))
     ScriptApp.newTrigger('onSheetEdit').forSpreadsheet(p.getProperty('SHEET')).onEdit().create();
   if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'notifyPending'))
@@ -49,7 +67,44 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (d.t !== TOKEN) return out({ ok: false, error: 'token' });
+    if (d.kind === 'kid') {
+      const sh = tab('Çocuklar'), { h, rows } = rowsOf(sh), r = rows.find(x => String(x['Çocuk kodu']) === String(d.kid));
+      const val = { 'Çocuk kodu': d.kid, 'Ad': d.name, 'Sınıf': d.grade, 'Veli e-posta': String(d.email || '').toLowerCase(), 'Veli telefon': d.phone ? "'" + d.phone : '', 'Durum': 'aktif' };
+      if (r) h.forEach((k, j) => { if (k in val) sh.getRange(r._r, j + 1).setValue(val[k]); });
+      else append(sh, Object.assign({ 'Kayıt zamanı': new Date() }, val));
+      return out({ ok: true });
+    }
+    if (d.kind === 'login') {
+      const email = String(d.email || '').trim().toLowerCase();
+      const has = rowsOf(tab('Çocuklar')).rows.some(x => String(x['Veli e-posta']).toLowerCase() === email && x['Durum'] !== 'silindi');
+      if (has) {
+        const token = Utilities.getUuid().replace(/-/g, '');
+        CacheService.getScriptCache().put('L' + token, email, 1800);
+        MailApp.sendEmail(email, 'Bookoom giriş bağlantınız', `Merhaba!\n\nBookoom'u bu cihazda açmak için bağlantıya dokunun (30 dakika geçerlidir):\n\n${APP_URL}?giris=${token}\n\nBu isteği siz yapmadıysanız bu e-postayı silebilirsiniz.\n\nBookoom`, { name: 'Bookoom', replyTo: EMAIL });
+      }
+      return out({ ok: true });
+    }
+    if (d.kind === 'verify') {
+      const c = CacheService.getScriptCache(), email = c.get('L' + d.token);
+      if (!email) return out({ ok: false, error: 'expired' });
+      c.remove('L' + d.token);
+      const mine = rowsOf(tab('Çocuklar')).rows.filter(x => String(x['Veli e-posta']).toLowerCase() === email && x['Durum'] !== 'silindi');
+      return out({ ok: true, email, phone: String((mine[0] || {})['Veli telefon'] || ''), kids: mine.map(x => ({ id: String(x['Çocuk kodu']), name: x['Ad'], grade: +x['Sınıf'] || 2 })) });
+    }
+    if (d.kind === 'question') {
+      const text = String(d.text || '').slice(0, 2000); if (!text.trim()) return out({ ok: false, error: 'empty' });
+      append(tab('Sorular'), { 'Zaman': new Date(), 'Soru kodu': Utilities.getUuid().slice(0, 8), 'Çocuk kodu': d.kid, 'Ad': d.name, 'Veli e-posta': d.email || '', 'Veli telefon': d.phone ? "'" + d.phone : '', 'Soru': text, 'Durum': 'bekliyor' });
+      MailApp.sendEmail(EMAIL, `Bookoom: ${d.name} için yeni veli sorusu`, `Soru:\n${text}\n\nCevabı "Sorular" sekmesine yazıp Durum = onaylandı yapın; veliye otomatik gider. 24 saat içinde yanıt sözü verdik.\n\n${book().getUrl()}`);
+      return out({ ok: true });
+    }
+    if (d.kind === 'bookreq') {
+      const title = String(d.title || '').slice(0, 200); if (!title.trim()) return out({ ok: false, error: 'empty' });
+      append(tab('Kitap istekleri'), { 'Zaman': new Date(), 'Çocuk kodu': d.kid, 'Ad': d.name, 'Veli e-posta': d.email || '', 'Kitap adı': title, 'Yazar': String(d.author || '').slice(0, 200), 'Not': String(d.note || '').slice(0, 1000), 'Durum': 'yeni' });
+      MailApp.sendEmail(EMAIL, `Bookoom: kitap isteği — ${title}`, `${d.name} için bir veli yeni kitap istedi.\n\nKitap: ${title}\nYazar: ${d.author || '-'}\nNot: ${d.note || '-'}\n\n${book().getUrl()}`);
+      return out({ ok: true });
+    }
     if (d.kind === 'delete') {
+      try { const cs = tab('Çocuklar'), { h: ch, rows: cr } = rowsOf(cs); cr.filter(x => String(x['Çocuk kodu']) === String(d.kid)).forEach(x => cs.getRange(x._r, ch.indexOf('Durum') + 1).setValue('silindi')); } catch (e) {}
       // Veli çocuğu uygulamadan sildi: satırlar ve kayıtlar silinmez, yalnızca işaretlenir; bildirim gitmez.
       const sh = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET')).getSheetByName('Testler');
       const v = sh.getDataRange().getValues(), h = v[0], iK = h.indexOf('Çocuk kodu'), iB = h.indexOf('Bildirim'), msg = 'Veli çocuğu uygulamadan sildi ' + new Date().toLocaleString('tr-TR');
@@ -90,7 +145,9 @@ function doGet(e) {
     delete r['Kayıt klasörü']; delete r['Veli e-posta']; delete r['Veli telefon']; delete r['Bildirim'];
     rows.push(r);
   }
-  return out({ ok: true, rows });
+  let questions = [];
+  try { questions = rowsOf(tab('Sorular')).rows.filter(x => String(x['Çocuk kodu']) === q.kid).map(x => ({ at: x['Zaman'] instanceof Date ? x['Zaman'].toISOString() : String(x['Zaman']), q: x['Soru'], a: x['Durum'] === 'onaylandı' ? x['Cevap'] : '' })); } catch (e) {}
+  return out({ ok: true, rows, questions });
 }
 
 /** Durum "hazır" yapılınca veliye haber verir: e-posta varsa e-posta gönderir; yalnızca telefon varsa
@@ -184,7 +241,9 @@ function reportPdf(g) {
 }
 
 function onSheetEdit(e) {
-  const sh = e.range.getSheet(); if (sh.getName() !== 'Testler' || e.range.getRow() < 2) return;
+  const sh = e.range.getSheet(); if (e.range.getRow() < 2) return;
+  if (sh.getName() === 'Sorular') { notifyAnswers(); return; }
+  if (sh.getName() !== 'Testler') return;
   const h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
   if (e.range.getColumn() !== h.indexOf('Durum') + 1) return;
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
@@ -197,7 +256,23 @@ function notifyPending() {
   const sh = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET')).getSheetByName('Testler');
   const v = sh.getDataRange().getValues(), h = v[0], iD = h.indexOf('Durum'), iB = h.indexOf('Bildirim');
   const lock = LockService.getScriptLock(); if (!lock.tryLock(10000)) return;
-  try { for (let i = 1; i < v.length; i++) if (String(v[i][iD]).trim() === 'hazır' && !v[i][iB]) notifyRow(sh, h, i + 1); } finally { lock.releaseLock(); }
+  try { for (let i = 1; i < v.length; i++) if (String(v[i][iD]).trim() === 'hazır' && !v[i][iB]) notifyRow(sh, h, i + 1); notifyAnswers(); } finally { lock.releaseLock(); }
+}
+
+// Onaylanan cevapları veliye gönderir.
+function notifyAnswers() {
+  const sh = tab('Sorular'), { h, rows } = rowsOf(sh), col = n => h.indexOf(n) + 1;
+  rows.filter(x => String(x['Durum']).trim() === 'onaylandı' && String(x['Cevap']).trim() && !x['Bildirim']).forEach(x => {
+    const text = `Merhaba!\n\n${x['Ad']} hakkındaki sorunuz:\n"${x['Soru']}"\n\nBookoom'un cevabı:\n${x['Cevap']}\n\nCevabı uygulamada, ${x['Ad']} panosundaki "Sorular" bölümünde de görebilirsiniz: ${APP_URL}\n\nBookoom`;
+    let done = '';
+    if (x['Veli e-posta']) { MailApp.sendEmail(String(x['Veli e-posta']), `Bookoom: sorunuzun cevabı`, text, { name: 'Bookoom', replyTo: EMAIL }); done = 'e-posta gönderildi ' + new Date().toLocaleString('tr-TR'); }
+    else if (x['Veli telefon']) {
+      let ph = String(x['Veli telefon']).replace(/\D/g, ''); if (ph.startsWith('0')) ph = '90' + ph.slice(1); if (ph.length === 10) ph = '90' + ph;
+      MailApp.sendEmail(EMAIL, `Bookoom: ${x['Ad']} velisine cevabı WhatsApp ile gönderin`, 'https://wa.me/' + ph + '?text=' + encodeURIComponent(text));
+      done = 'WhatsApp bağlantısı Sara\'ya gönderildi ' + new Date().toLocaleString('tr-TR');
+    } else done = 'iletişim yok (cevap uygulamada görünür)';
+    sh.getRange(x._r, col('Bildirim')).setValue(done);
+  });
 }
 
 function notifyRow(sh, h, r) {
