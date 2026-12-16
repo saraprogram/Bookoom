@@ -307,6 +307,7 @@ function report() {
   const kid = S.kids.find(k => k.id === view.kid); if (!kid) return go({ name: 'home' });
   const rows = (S.reports[kid.id] || []).filter(r => r['Durum'] === 'hazır' && r['Tür'] !== 'kitap quizi'), r = rows[rows.length - 1];
   if (!r) return go({ name: 'home' });
+  if (!view.fresh) { view.fresh = true; const before = JSON.stringify(S.reports[kid.id]); fetchReports(kid).then(() => { if (view.name === 'report' && view.kid === kid.id && JSON.stringify(S.reports[kid.id]) !== before) render(); }); }
   let d = {}; try { d = JSON.parse(r['Ayrıntılar'] || '{}') || {}; } catch (e) { d = {}; }
   const num = x => { if (x === '' || x == null) return null; const v = parseFloat(String(x).replace('%', '').replace(',', '.')); return isNaN(v) ? null : v; };
   const A = num(r['A /20']), B = num(r['B /10']), Cc = num(r['C /20']), DDS = num(r['DDS']), ACC = num(r['Doğruluk %']), E = num(r['E /12']), INF = num(r['Çıkarım /6']);
