@@ -50,8 +50,9 @@ function setup() {
   Object.keys(TABS).forEach(tab);
   if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'onSheetEdit'))
     ScriptApp.newTrigger('onSheetEdit').forSpreadsheet(p.getProperty('SHEET')).onEdit().create();
-  if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'notifyPending'))
-    ScriptApp.newTrigger('notifyPending').timeBased().everyMinutes(5).create();
+  // Bildirim kontrolü her dakika çalışır (eski 5 dakikalık tetikleyici varsa değiştirilir).
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'notifyPending').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('notifyPending').timeBased().everyMinutes(1).create();
   Logger.log('Klasör: https://drive.google.com/drive/folders/' + p.getProperty('FOLDER'));
   Logger.log('Tablo: https://docs.google.com/spreadsheets/d/' + p.getProperty('SHEET'));
 }
@@ -255,7 +256,7 @@ function onSheetEdit(e) {
   try { for (let r = e.range.getRow(); r < e.range.getRow() + e.range.getNumRows(); r++) notifyRow(sh, h, r); } finally { lock.releaseLock(); }
 }
 
-// Her 5 dakikada bir: Durum = hazır olup henüz bildirilmemiş satırlara bildirim gönderir
+// Her dakika: Durum = hazır olup henüz bildirilmemiş satırlara bildirim gönderir
 // (tablo Claude tarafından ya da başka bir yoldan güncellendiğinde de çalışır).
 function notifyPending() {
   const sh = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET')).getSheetByName('Testler');
