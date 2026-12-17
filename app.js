@@ -241,7 +241,7 @@ function testView() {
     const list = T.step === 'A' ? W.real : W.non;
     app.innerHTML = prog + `<div class="card"><h2>${T.step === 'A' ? 'Kelimeleri oku' : 'Uydurma kelimeler'}</h2>
     ${timed(LIMIT[T.step], T.step === 'A' ? '"Başla"ya bas ve kelimeleri sırayla yüksek sesle oku.' : 'Bunlar gerçek kelime değil. "Başla"ya bas ve sadece oku.')}
-    <div class="grid big" style="margin-top:12px">${list.map((w, i) => `<div class="tick" style="cursor:default">${i + 1}. ${esc(w)}</div>`).join('')}</div></div>`;
+    <div class="grid big" style="margin-top:12px;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(${Math.ceil(list.length / 2)},auto)">${list.map((w, i) => `<div class="tick" style="cursor:default">${i + 1}. ${esc(w)}</div>`).join('')}</div></div>`;
     runTimed(T.step, LIMIT[T.step], () => set(T.step === 'A' ? 'B' : 'C'), T.step === 'B' ? 'Bunlar gerçek kelime değil. Sadece oku.' : '');
   } else if (T.step === 'C') {
     const w = F.v[T.i];
