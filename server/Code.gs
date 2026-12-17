@@ -18,7 +18,8 @@ const HEAD = ['Zaman', 'Çocuk kodu', 'Ad', 'Sınıf', 'Test kodu', 'Tür', 'For
 const TABS = {
   'Çocuklar': ['Kayıt zamanı', 'Çocuk kodu', 'Ad', 'Sınıf', 'Veli e-posta', 'Veli telefon', 'Durum'],
   'Sorular': ['Zaman', 'Soru kodu', 'Çocuk kodu', 'Ad', 'Veli e-posta', 'Veli telefon', 'Soru', 'Cevap', 'Durum', 'Bildirim'],
-  'Kitap istekleri': ['Zaman', 'Çocuk kodu', 'Ad', 'Veli e-posta', 'Kitap adı', 'Yazar', 'Not', 'Durum']
+  'Kitap istekleri': ['Zaman', 'Çocuk kodu', 'Ad', 'Veli e-posta', 'Kitap adı', 'Yazar', 'Not', 'Durum'],
+  'Hata kayıtları': ['Zaman', 'Ne oldu', 'Çocuk kodu', 'Ad', 'Test kodu', 'Ayrıntı', 'Telefon / tarayıcı']
 };
 const book = () => SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET'));
 function tab(name) {
@@ -67,6 +68,10 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (d.t !== TOKEN) return out({ ok: false, error: 'token' });
+    if (d.kind === 'log') {
+      append(tab('Hata kayıtları'), { 'Zaman': new Date(), 'Ne oldu': String(d.what || '').slice(0, 100), 'Çocuk kodu': d.kid || '', 'Ad': d.name || '', 'Test kodu': d.test || '', 'Ayrıntı': String(d.info || '').slice(0, 1000), 'Telefon / tarayıcı': String(d.ua || '').slice(0, 300) });
+      return out({ ok: true });
+    }
     if (d.kind === 'kid') {
       const sh = tab('Çocuklar'), { h, rows } = rowsOf(sh), r = rows.find(x => String(x['Çocuk kodu']) === String(d.kid));
       const val = { 'Çocuk kodu': d.kid, 'Ad': d.name, 'Sınıf': d.grade, 'Veli e-posta': String(d.email || '').toLowerCase(), 'Veli telefon': d.phone ? "'" + d.phone : '', 'Durum': 'aktif' };

@@ -31,6 +31,14 @@ async function post(body) {
   const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ t: API_TOKEN, ...body }) });
   const j = await r.json(); if (!j.ok) throw new Error(j.error || 'server'); return j;
 }
+function logIssue(what, info) {
+  try {
+    const T = view.name === 'test' && view.id ? S.tests[view.id] : null, kid = T ? S.kids.find(k => k.id === T.kid) : null;
+    post({ kind: 'log', what, kid: kid ? kid.id : '', name: kid ? kid.name : '', test: T ? T.label : '', info: JSON.stringify(info || {}), ua: navigator.userAgent }).catch(() => {});
+  } catch (e) {}
+}
+window.addEventListener('error', e => logIssue('uygulama hatası', { msg: e.message, line: e.lineno }));
+window.addEventListener('unhandledrejection', e => logIssue('uygulama hatası', { msg: String(e.reason && (e.reason.message || e.reason)) }));
 const ext = t => (t || '').includes('mp4') || (t || '').includes('aac') ? 'm4a' : (t || '').includes('ogg') ? 'ogg' : 'webm';
 async function upload(test, part) {
   const T = S.tests[test]; if (!T) return; const kid = S.kids.find(k => k.id === T.kid), blob = await get(test + '|' + part);
@@ -220,16 +228,32 @@ function testView() {
     <div class="row"><button class="btn" id="go">● Başla</button><button class="btn sec" id="stop" hidden>Bitirdim</button></div><p id="msg" class="sm mute"></p></div>`;
   function runTimed(part, secs, next, say) {
     const goB = app.querySelector('#go'), stop = app.querySelector('#stop'), ring = app.querySelector('#ring'), msg = app.querySelector('#msg');
+    let busy = false;
     goB.onclick = async () => {
-      goB.hidden = true;
+      if (busy) return; busy = true; goB.hidden = true;
       if (say) { msg.textContent = 'Dinle…'; await speak(say); }
-      msg.textContent = 'Kayıt yapılıyor…'; ring.classList.add('on'); stop.hidden = false;
+      msg.textContent = 'Kayıt yapılıyor… Konuş!'; ring.classList.add('on');
+      // "Bitirdim" ilk 3 saniye kapalı: "Başla"ya iki kez dokunan çocuk kaydı yanlışlıkla bitirmesin.
+      stop.hidden = false; stop.disabled = true; const en = setTimeout(() => stop.disabled = false, 3000);
+      const t0 = Date.now();
       try {
         const blob = await record(secs, l => ring.textContent = l);
-        beep(); ring.classList.remove('on'); await saveRec(part, blob); next();
-      } catch (e) { goB.hidden = false; stop.hidden = true; ring.classList.remove('on'); msg.innerHTML = '<span style="color:var(--red)">Mikrofon açılamadı. Tarayıcıya mikrofon izni verin ve tekrar deneyin.</span>'; }
+        clearTimeout(en); const ms = Date.now() - t0;
+        beep(); ring.classList.remove('on');
+        if (ms < 2000 || blob.size < 3000) {
+          logIssue('kısa kayıt', { part, ms, size: blob.size, type: blob.type });
+          busy = false; goB.hidden = false; stop.hidden = true; ring.textContent = secs;
+          msg.innerHTML = '<span style="color:var(--red)">Kayıt olmadı. Lütfen tekrar "Başla"ya bas.</span>';
+          return;
+        }
+        await saveRec(part, blob); next();
+      } catch (e) {
+        clearTimeout(en); logIssue('mikrofon hatası', { part, err: String(e && (e.name || e.message) || e) });
+        busy = false; goB.hidden = false; stop.hidden = true; ring.classList.remove('on');
+        msg.innerHTML = '<span style="color:var(--red)">Mikrofon açılamadı. Tarayıcıya mikrofon izni verin ve tekrar deneyin.</span>';
+      }
     };
-    stop.onclick = () => stopRec();
+    stop.onclick = () => { if (!stop.disabled) stopRec(); };
   }
   if (T.step === 'intro') {
     app.innerHTML = prog + `<div class="card center"><h1>Merhaba ${esc(kid.name)}!</h1><p>Şimdi birlikte okuyacağız. Telefon sana kelimeler ve bir hikâye gösterecek, bazı soruları sesli soracak. Sen de yüksek sesle okuyup cevap vereceksin.</p>
@@ -294,13 +318,25 @@ function quizView(T) {
     app.innerHTML = `<div class="card"><h2>Soru ${T.i + 1} / ${Q.length}</h2><p class="say"><b>${esc(q)}</b></p>
     <div class="center"><div class="ring" id="ring">${LIMIT.E}</div><div class="row"><button class="btn" id="go">● Başla</button><button class="btn sec" id="stop" hidden>Bitirdim</button></div><p id="msg" class="sm mute"></p></div></div>`;
     const goB = app.querySelector('#go'), stop = app.querySelector('#stop'), ring = app.querySelector('#ring'), msg = app.querySelector('#msg');
+    let busy = false;
     goB.onclick = async () => {
-      goB.hidden = true; msg.textContent = 'Dinle…'; await speak(q);
-      msg.textContent = 'Kayıt yapılıyor…'; ring.classList.add('on'); stop.hidden = false;
-      try { const blob = await record(LIMIT.E, l => ring.textContent = l); beep(); const part = 'Q' + (T.i + 1); await put(T.id + '|' + part, blob); T.up[part] = false; save(); upload(T.id, part); T.i + 1 < Q.length ? set('q', T.i + 1) : set('qwp'); }
-      catch (e) { goB.hidden = false; stop.hidden = true; ring.classList.remove('on'); msg.innerHTML = '<span style="color:var(--red)">Mikrofon açılamadı. Tarayıcıya mikrofon izni verin.</span>'; }
+      if (busy) return; busy = true; goB.hidden = true; msg.textContent = 'Dinle…'; await speak(q);
+      msg.textContent = 'Kayıt yapılıyor… Konuş!'; ring.classList.add('on'); stop.hidden = false; stop.disabled = true;
+      const en = setTimeout(() => stop.disabled = false, 3000), t0 = Date.now(), part = 'Q' + (T.i + 1);
+      try {
+        const blob = await record(LIMIT.E, l => ring.textContent = l); clearTimeout(en); beep(); ring.classList.remove('on');
+        if (Date.now() - t0 < 2000 || blob.size < 3000) {
+          logIssue('kısa kayıt', { part, ms: Date.now() - t0, size: blob.size, type: blob.type });
+          busy = false; goB.hidden = false; stop.hidden = true; ring.textContent = LIMIT.E;
+          msg.innerHTML = '<span style="color:var(--red)">Kayıt olmadı. Lütfen tekrar "Başla"ya bas.</span>'; return;
+        }
+        await put(T.id + '|' + part, blob); T.up[part] = false; save(); upload(T.id, part); T.i + 1 < Q.length ? set('q', T.i + 1) : set('qwp');
+      } catch (e) {
+        clearTimeout(en); logIssue('mikrofon hatası', { part, err: String(e && (e.name || e.message) || e) });
+        busy = false; goB.hidden = false; stop.hidden = true; ring.classList.remove('on'); msg.innerHTML = '<span style="color:var(--red)">Mikrofon açılamadı. Tarayıcıya mikrofon izni verin.</span>';
+      }
     };
-    stop.onclick = () => stopRec();
+    stop.onclick = () => { if (!stop.disabled) stopRec(); };
   } else if (T.step === 'qwp') {
     T.done = true; T.finished = new Date().toISOString(); save(); finish(T.id);
     app.innerHTML = `<div class="card center"><h1>Bitti!</h1><p>Cevapların Bookoom'a gönderiliyor. Şimdi bu kitaptaki kelimelerle küçük bir oyun oynamak ister misin?</p>
