@@ -69,12 +69,13 @@ if ('speechSynthesis' in window) { loadVoice(); speechSynthesis.onvoiceschanged 
 function speak(text) {
   return new Promise(res => {
     if (!text || !('speechSynthesis' in window)) return res();
-    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; if (voice) u.voice = voice; u.rate = .9;
+    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; if (voice) u.voice = voice; u.rate = .85; u.volume = 1;
     let done = false; const end = () => { if (!done) { done = true; res(); } };
     u.onend = end; u.onerror = end; setTimeout(end, 4000 + text.length * 120); speechSynthesis.speak(u);
   });
 }
 let stream = null, rec = null, tick = null;
+function releaseMic() { try { if (stream) stream.getTracks().forEach(t => t.stop()); } catch (e) {} stream = null; }
 async function mic() { if (stream && stream.active) return stream; stream = await navigator.mediaDevices.getUserMedia({ audio: true }); return stream; }
 const mime = () => { if (!window.MediaRecorder) return ''; for (const m of ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg']) if (MediaRecorder.isTypeSupported(m)) return m; return ''; };
 function record(seconds, onTick) {
@@ -82,7 +83,7 @@ function record(seconds, onTick) {
     try { await mic(); } catch (e) { return rej(e); }
     const m = mime(); rec = new MediaRecorder(stream, m ? { mimeType: m } : undefined); const ch = [];
     rec.ondataavailable = e => e.data.size && ch.push(e.data);
-    rec.onstop = () => { clearInterval(tick); const r = rec; rec = null; res(new Blob(ch, { type: (r && r.mimeType) || m || 'audio/webm' })); };
+    rec.onstop = () => { clearInterval(tick); const r = rec; rec = null; releaseMic(); res(new Blob(ch, { type: (r && r.mimeType) || m || 'audio/webm' })); };
     const t0 = Date.now(); rec.start(1000);
     tick = setInterval(() => { const left = Math.max(0, seconds - Math.floor((Date.now() - t0) / 1000)); onTick && onTick(left); if (left <= 0) stopRec(); }, 250);
   });
@@ -225,12 +226,13 @@ function testView() {
   const prog = `<ul class="steps">${['A', 'B', 'C', 'D', 'E'].map(s => `<li class="${s === T.step ? 'on' : STEPS.indexOf(s) < STEPS.indexOf(T.step) ? 'done' : ''}">${s}</li>`).join('')}</ul>`;
   const saveRec = async (part, blob) => { await put(T.id + '|' + part, blob); T.up[part] = false; save(); upload(T.id, part); };
   const timed = (secs, intro) => `<div class="center"><p class="say">${intro}</p><div class="ring" id="ring">${secs}</div>
-    <div class="row"><button class="btn" id="go">● Başla</button><button class="btn sec" id="stop" hidden>Bitirdim</button></div><p id="msg" class="sm mute"></p></div>`;
+    <div class="row"><button class="btn" id="go">● Başla</button><button class="btn sec" id="again" hidden>🔊 Tekrar dinle</button><button class="btn sec" id="stop" hidden>Bitirdim</button></div><p id="msg" class="sm mute"></p></div>`;
   function runTimed(part, secs, next, say) {
-    const goB = app.querySelector('#go'), stop = app.querySelector('#stop'), ring = app.querySelector('#ring'), msg = app.querySelector('#msg');
+    const goB = app.querySelector('#go'), stop = app.querySelector('#stop'), ring = app.querySelector('#ring'), msg = app.querySelector('#msg'), again = app.querySelector('#again');
     let busy = false;
+    if (say && again) { again.hidden = false; again.onclick = () => speak(say); }
     goB.onclick = async () => {
-      if (busy) return; busy = true; goB.hidden = true;
+      if (busy) return; busy = true; goB.hidden = true; if (again) again.hidden = true;
       if (say) { msg.textContent = 'Dinle…'; await speak(say); }
       msg.textContent = 'Kayıt yapılıyor… Konuş!'; ring.classList.add('on');
       // "Bitirdim" ilk 3 saniye kapalı: "Başla"ya iki kez dokunan çocuk kaydı yanlışlıkla bitirmesin.
@@ -242,7 +244,7 @@ function testView() {
         beep(); ring.classList.remove('on');
         if (ms < 2000 || blob.size < 3000) {
           logIssue('kısa kayıt', { part, ms, size: blob.size, type: blob.type });
-          busy = false; goB.hidden = false; stop.hidden = true; ring.textContent = secs;
+          busy = false; goB.hidden = false; stop.hidden = true; ring.textContent = secs; if (say && again) again.hidden = false;
           msg.innerHTML = '<span style="color:var(--red)">Kayıt olmadı. Lütfen tekrar "Başla"ya bas.</span>';
           return;
         }
@@ -257,9 +259,9 @@ function testView() {
   }
   if (T.step === 'intro') {
     app.innerHTML = prog + `<div class="card center"><h1>Merhaba ${esc(kid.name)}!</h1><p>Şimdi birlikte okuyacağız. Telefon sana kelimeler ve bir hikâye gösterecek, bazı soruları sesli soracak. Sen de yüksek sesle okuyup cevap vereceksin.</p>
-    <p class="sm mute">Veli için: sessiz bir yer seçin, telefonu çocuğa verin. Yardım etmeyin, ipucu vermeyin. Her bölüm süre dolunca kendiliğinden biter. (${F.n} formu)</p>
+    <p class="sm mute">Veli için: sessiz bir yer seçin, telefonu çocuğa verin. Yardım etmeyin, ipucu vermeyin. Her bölüm süre dolunca kendiliğinden biter. Sesi duymakta zorlanırsanız telefonun yan tuşuyla <b>medya sesini</b> sonuna kadar açın. (${F.n} formu)</p>
     <div class="row"><button class="btn sec" id="mic">Mikrofonu ve sesi dene</button><button class="btn" id="start">Başlayalım</button></div><p id="m" class="sm"></p></div>`;
-    app.querySelector('#mic').onclick = async () => { const m = app.querySelector('#m'); try { await mic(); m.textContent = 'Mikrofon hazır.'; await speak('Merhaba! Beni duyuyor musun?'); m.textContent += voice ? ' Ses de hazır.' : ' Türkçe ses bulunamadı; sorular ekranda yazılı olacak.'; } catch (e) { m.textContent = 'Mikrofon izni verilmedi. Tarayıcı ayarlarından izin verin.'; } };
+    app.querySelector('#mic').onclick = async () => { const m = app.querySelector('#m'); try { await mic(); releaseMic(); m.textContent = 'Mikrofon hazır.'; await speak('Merhaba! Beni duyuyor musun?'); m.textContent += voice ? ' Ses de hazır.' : ' Türkçe ses bulunamadı; sorular ekranda yazılı olacak.'; } catch (e) { m.textContent = 'Mikrofon izni verilmedi. Tarayıcı ayarlarından izin verin.'; } };
     app.querySelector('#start').onclick = () => set('A');
   } else if (T.step === 'A' || T.step === 'B') {
     const list = T.step === 'A' ? W.real : W.non;
@@ -316,11 +318,12 @@ function quizView(T) {
   } else if (T.step === 'q') {
     const q = Q[T.i][0];
     app.innerHTML = `<div class="card"><h2>Soru ${T.i + 1} / ${Q.length}</h2><p class="say"><b>${esc(q)}</b></p>
-    <div class="center"><div class="ring" id="ring">${LIMIT.E}</div><div class="row"><button class="btn" id="go">● Başla</button><button class="btn sec" id="stop" hidden>Bitirdim</button></div><p id="msg" class="sm mute"></p></div></div>`;
-    const goB = app.querySelector('#go'), stop = app.querySelector('#stop'), ring = app.querySelector('#ring'), msg = app.querySelector('#msg');
+    <div class="center"><div class="ring" id="ring">${LIMIT.E}</div><div class="row"><button class="btn" id="go">● Başla</button><button class="btn sec" id="again">🔊 Tekrar dinle</button><button class="btn sec" id="stop" hidden>Bitirdim</button></div><p id="msg" class="sm mute"></p></div></div>`;
+    const goB = app.querySelector('#go'), stop = app.querySelector('#stop'), ring = app.querySelector('#ring'), msg = app.querySelector('#msg'), again = app.querySelector('#again');
     let busy = false;
+    again.onclick = () => speak(q);
     goB.onclick = async () => {
-      if (busy) return; busy = true; goB.hidden = true; msg.textContent = 'Dinle…'; await speak(q);
+      if (busy) return; busy = true; goB.hidden = true; again.hidden = true; msg.textContent = 'Dinle…'; await speak(q);
       msg.textContent = 'Kayıt yapılıyor… Konuş!'; ring.classList.add('on'); stop.hidden = false; stop.disabled = true;
       const en = setTimeout(() => stop.disabled = false, 3000), t0 = Date.now(), part = 'Q' + (T.i + 1);
       try {
