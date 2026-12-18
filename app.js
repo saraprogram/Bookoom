@@ -379,7 +379,7 @@ function progressHtml(kid, st) {
   else if (!st.tests.length) next = `<button class="btn" data-new="${kid.id}">Okuma kontrolü başlat</button>`;
   else next = `<div class="status">Önerilen kitaplarla devam edin; her kitaptan sonra quizi yapın.</div>`;
   const n = x => x === '' || x == null ? null : +String(x).replace('%', '').replace(',', '.');
-  const pts = checks.map(r => ({ d: r['Zaman'], form: String(r['Form veya kitap'] || '').replace(/ formu$/, ''), E: n(r['E /12']), DDS: n(r['DDS']), ACC: n(r['Doğruluk %']), lvl: r['Seviye'] }));
+  const pts = checks.map(r => ({ code: r['Test kodu'], d: r['Zaman'], form: String(r['Form veya kitap'] || '').replace(/ formu$/, ''), E: n(r['E /12']), DDS: n(r['DDS']), ACC: n(r['Doğruluk %']), lvl: r['Seviye'] }));
   let chart = '';
   if (pts.length >= 2) {
     const W = 320, H = 150, x = i => 30 + i * (W - 50) / (pts.length - 1), y = v => 120 - v * 100;
@@ -393,13 +393,14 @@ function progressHtml(kid, st) {
   const qAvg = quizzes.length ? quizzes.reduce((s, r) => s + (+r['E /12'] || 0), 0) / quizzes.length : null;
   return `<div class="card stack"><h3>Şu an</h3>${st.last ? `<div class="rp-lvl"><span class="mute sm">Kitap seviyesi</span><b>${esc(st.last['Seviye'] || 'belirleniyor')}</b></div>` : '<p class="sm">İlk okuma kontrolünden sonra seviye burada görünür.</p>'}
     ${next}${st.last ? `<div class="row"><button class="btn sec" data-r="${kid.id}">Son raporu gör</button></div>` : ''}</div>
-  <div class="card"><h3>Okuma kontrolleri</h3>${pts.length ? chart + pts.slice().reverse().map(q => `<div class="tl"><b>${esc(trDate(q.d))} · ${esc(q.form)} formu</b><span class="sm">Anlama ${q.E ?? '–'}/12 · Doğruluk %${q.ACC ?? '–'}${q.DDS != null ? ` · Dakikada ${q.DDS} kelime` : ''}${q.lvl ? ` · Seviye: ${esc(q.lvl)}` : ''}</span></div>`).join('') : '<p class="sm mute">Henüz değerlendirilmiş okuma kontrolü yok.</p>'}</div>
+  <div class="card"><h3>Okuma kontrolleri</h3>${pts.length ? chart + pts.slice().reverse().map(q => `<div class="tl"><b>${esc(trDate(q.d))} · ${esc(q.form)} formu</b><span class="sm">Anlama ${q.E ?? '–'}/12 · Doğruluk %${q.ACC ?? '–'}${q.DDS != null ? ` · Dakikada ${q.DDS} kelime` : ''}${q.lvl ? ` · Seviye: ${esc(q.lvl)}` : ''}</span><button class="linkbtn" data-rc="${esc(q.code)}" style="align-self:flex-start">Bu raporu gör</button></div>`).join('') : '<p class="sm mute">Henüz değerlendirilmiş okuma kontrolü yok.</p>'}</div>
   <div class="card"><h3>Okunan kitaplar</h3>${quizzes.length ? `<p class="sm"><b>${quizzes.length}</b> kitap okundu${qAvg != null ? ` · genel olarak <b>${UNDERSTOOD(qAvg).toLocaleLowerCase('tr')}</b>` : ''}.</p>` + quizzes.slice().reverse().map(r => `<div class="tl"><b>${esc(r['Form veya kitap'])}</b><span class="sm">${esc(trDate(r['Zaman']))} · ${UNDERSTOOD(r['E /12'])}</span></div>`).join('') : '<p class="sm mute">Bir kitabı bitirince Kitaplar bölümünden "Bu kitabı bitirdim"e basın.</p>'}</div>`;
 }
 function bindProgress(kid) {
   app.querySelectorAll('[data-new]').forEach(b => b.onclick = () => newTest(b.dataset.new, b.dataset.f));
   app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => go({ name: 'test', id: b.dataset.t }));
   app.querySelectorAll('[data-r]').forEach(b => b.onclick = () => go({ name: 'report', kid: b.dataset.r }));
+  app.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => go({ name: 'report', kid: kid.id, code: b.dataset.rc }));
 }
 
 function booksHtml(kid, st) {
@@ -506,7 +507,7 @@ async function registerKids() {
 
 function report() {
   const kid = S.kids.find(k => k.id === view.kid); if (!kid) return go({ name: 'home' });
-  const rows = (S.reports[kid.id] || []).filter(r => r['Durum'] === 'hazır' && r['Tür'] !== 'kitap quizi'), r = rows[rows.length - 1];
+  const rows = (S.reports[kid.id] || []).filter(r => r['Durum'] === 'hazır' && r['Tür'] !== 'kitap quizi'), r = (view.code && rows.find(x => String(x['Test kodu']) === view.code)) || rows[rows.length - 1];
   if (!r) return go({ name: 'home' });
   if (!view.fresh) { view.fresh = true; const before = JSON.stringify(S.reports[kid.id]); fetchReports(kid).then(() => { if (view.name === 'report' && view.kid === kid.id && JSON.stringify(S.reports[kid.id]) !== before) render(); }); }
   let d = {}; try { d = JSON.parse(r['Ayrıntılar'] || '{}') || {}; } catch (e) { d = {}; }
@@ -528,7 +529,7 @@ function report() {
   let verdict = d.v;
   if (!verdict && dec != null && lang != null) verdict = dec >= .6 && lang >= .6 ? `${kid.name} güçlü bir okur: hem doğru okuyor hem okuduğunu anlıyor.` : dec >= .6 ? `${kid.name} kelimeleri iyi çözüyor; kelime bilgisi ve anlamada desteğe ihtiyacı var.` : lang >= .6 ? `${kid.name} okuduğunu anlıyor; okuma akıcılığında desteğe ihtiyacı var.` : `${kid.name} hem okumada hem anlamada biraz desteğe ihtiyaç duyuyor.`;
   const form = String(r['Form veya kitap'] || ''), date = String(r['Zaman'] || '').slice(0, 10);
-  const nf = r['Sonraki form'] && LV[r['Sonraki form']] ? r['Sonraki form'] : null;
+  const nf = r === rows[rows.length - 1] && r['Sonraki form'] && LV[r['Sonraki form']] ? r['Sonraki form'] : null;
   const books = recommended(r);
   // tips: explicit, else by weakest areas
   let tips = Array.isArray(d.tips) ? d.tips : [];
