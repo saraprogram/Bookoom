@@ -489,16 +489,22 @@ function loginView() {
   };
 }
 async function checkLoginLink() {
-  const token = new URLSearchParams(location.search).get('giris'); if (!token) return;
+  const q = new URLSearchParams(location.search), token = q.get('giris') || q.get('ac'), kidId = q.get('k'), code = q.get('r'); if (!token) return;
   history.replaceState(null, '', location.pathname);
-  app.innerHTML = '<p class="status wait">Giriş yapılıyor…</p>';
+  app.innerHTML = '<p class="status wait">Açılıyor…</p>';
   try {
     const j = await post({ kind: 'verify', token });
     S.consent = S.consent || { at: new Date().toISOString(), via: 'giriş' };
-    S.contact = { email: j.email, phone: (S.contact || {}).phone || j.phone || '' };
+    S.contact = { email: j.email || (S.contact || {}).email || '', phone: (S.contact || {}).phone || j.phone || '' };
     j.kids.forEach(k => { if (!S.kids.some(x => x.id === k.id)) S.kids.push(Object.assign(k, { reg: true })); });
-    save(); lastSync = 0; go({ name: 'home' });
-  } catch (e) { app.innerHTML = '<div class="card"><p>Bu giriş bağlantısının süresi dolmuş veya daha önce kullanılmış.</p><button class="btn" id="again">Yeni bağlantı iste</button></div>'; app.querySelector('#again').onclick = () => go({ name: 'login' }); }
+    save(); lastSync = 0;
+    const kid = kidId && S.kids.find(k => k.id === kidId);
+    if (kid) { await fetchReports(kid); return go(code ? { name: 'report', kid: kid.id, code } : { name: 'dash', kid: kid.id }); }
+    go({ name: 'home' });
+  } catch (e) {
+    if (kidId && S.kids.some(k => k.id === kidId)) return go(code ? { name: 'report', kid: kidId, code } : { name: 'dash', kid: kidId });
+    app.innerHTML = '<div class="card"><p>Bu bağlantının süresi dolmuş.</p><button class="btn" id="again">E-posta ile yeni giriş bağlantısı iste</button></div>'; app.querySelector('#again').onclick = () => go({ name: 'login' });
+  }
 }
 async function registerKids() {
   if (!API || !S.contact) return;
@@ -575,8 +581,20 @@ function report() {
   <div class="card"><h3>Önerilen kitaplar</h3>${books.length ? books.map(b => `<div class="book"><b>${esc(b.t)}</b>${b.s != null ? `<span class="pill">Bookoom ${b.s}${b.ul ? ' · ' + esc(b.ul) : ''}</span>` : ''}</div>`).join('') : '<p class="sm mute">Kitap önerileri yakında.</p>'}</div>
   ${det.length ? `<details class="card"><summary><b>Ayrıntılı puanlar</b></summary>${det.map(x => `<div class="rp-sec">${x}</div>`).join('')}</details>` : ''}
   <p class="sm mute">Puanlar ses kayıtları dinlenerek verildi. Eşikler geçicidir. Bu bir tarama sonucudur, tanı değildir.</p>
+  <p class="row"><button class="btn sec" id="pdf">PDF indir / paylaş</button></p><p id="pdfm" class="sm"></p>
   <p class="row"><button class="btn" id="bk">Panoya dön</button><button class="btn sec" id="h">Ana sayfa</button></p>`;
   app.querySelector('#bk').onclick = () => go({ name: 'dash', kid: kid.id });
+  const pb = app.querySelector('#pdf'), pm = app.querySelector('#pdfm');
+  pb.onclick = async () => {
+    pb.disabled = true; pm.textContent = 'PDF hazırlanıyor…';
+    try {
+      const j = await post({ kind: 'pdf', kid: kid.id, code: String(r['Test kodu']) });
+      const bytes = Uint8Array.from(atob(j.b64), c => c.charCodeAt(0)), file = new File([bytes], j.name || 'Bookoom raporu.pdf', { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: j.name }); pm.textContent = ''; } catch (e) { pm.textContent = ''; } }
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); pm.textContent = 'PDF indirildi.'; }
+    } catch (e) { pm.textContent = 'PDF alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.'; logIssue('pdf hatası', { err: String(e && e.message || e) }); }
+    pb.disabled = false;
+  };
   app.querySelector('#h').onclick = () => go({ name: 'home' });
   const b = app.querySelector('#nf'); if (b) b.onclick = () => newTest(kid.id, nf);
 }
@@ -615,5 +633,5 @@ function wordPlay(bookId, onDone) {
   show();
 }
 
-if (new URLSearchParams(location.search).get('giris')) checkLoginLink(); else render();
+{ const q = new URLSearchParams(location.search); if (q.get('giris') || q.get('ac')) checkLoginLink(); else render(); }
 }

@@ -91,11 +91,19 @@ function doPost(e) {
       return out({ ok: true });
     }
     if (d.kind === 'verify') {
-      const c = CacheService.getScriptCache(), email = c.get('L' + d.token);
-      if (!email) return out({ ok: false, error: 'expired' });
-      c.remove('L' + d.token);
-      const mine = rowsOf(tab('Çocuklar')).rows.filter(x => String(x['Veli e-posta']).toLowerCase() === email && x['Durum'] !== 'silindi');
-      return out({ ok: true, email, phone: String((mine[0] || {})['Veli telefon'] || ''), kids: mine.map(x => ({ id: String(x['Çocuk kodu']), name: x['Ad'], grade: +x['Sınıf'] || 2 })) });
+      const c = CacheService.getScriptCache(), p = PropertiesService.getScriptProperties();
+      let email = c.get('L' + d.token), phone = '';
+      if (email) c.remove('L' + d.token);
+      else { const a = JSON.parse(p.getProperty('A' + d.token) || 'null'); if (!a || a.exp < Date.now()) return out({ ok: false, error: 'expired' }); email = a.email; phone = a.phone; }
+      const digits = x => String(x || '').replace(/\D/g, '').slice(-10);
+      const mine = rowsOf(tab('Çocuklar')).rows.filter(x => x['Durum'] !== 'silindi' && (email ? String(x['Veli e-posta']).toLowerCase() === email : phone && digits(x['Veli telefon']) === digits(phone)));
+      return out({ ok: true, email: email || '', phone: String((mine[0] || {})['Veli telefon'] || phone || ''), kids: mine.map(x => ({ id: String(x['Çocuk kodu']), name: x['Ad'], grade: +x['Sınıf'] || 2 })) });
+    }
+    if (d.kind === 'pdf') {
+      const v = book().getSheetByName('Testler').getDataRange().getValues(), h = v[0], row = v.find((x, i) => i && String(x[h.indexOf('Çocuk kodu')]) === String(d.kid) && String(x[h.indexOf('Test kodu')]) === String(d.code) && String(x[h.indexOf('Durum')]).trim() === 'hazır');
+      if (!row) return out({ ok: false, error: 'yok' });
+      const pdf = reportPdf(n => row[h.indexOf(n)]);
+      return out({ ok: true, name: pdf.getName(), b64: Utilities.base64Encode(pdf.getBytes()) });
     }
     if (d.kind === 'question') {
       const text = String(d.text || '').slice(0, 2000); if (!text.trim()) return out({ ok: false, error: 'empty' });
@@ -163,6 +171,14 @@ const BOOKS = { BK001: ['Dünyayı Okuyan Çocuk', 21, 'orta'], BK002: ['Tıfıl
   BK008: ["Pelin'in Dili Masaya Nasıl Yapıştı?", 20, 'orta'], BK009: ['Sihirli Fasulye / Mavi Çakal', 32, 'orta'], BK010: ['Çizgi Roman Faresi', 35, 'derin'] };
 const LV = { filiz: 'Filiz', yaprak: 'Yaprak', dal: 'Dal', agac: 'Ağaç', orman: 'Orman' };
 const bookList = s => String(s || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean).map(x => BOOKS[x.toUpperCase()] ? BOOKS[x.toUpperCase()][0] : x);
+const understood = e => e === '' || e == null ? 'puanlandı' : +e >= 10 ? 'çok iyi anladı' : +e >= 7 ? 'iyi anladı' : 'biraz zorlandı';
+const waPhone = p => { let ph = String(p).replace(/\D/g, ''); if (ph.startsWith('0')) ph = '90' + ph.slice(1); if (ph.length === 10) ph = '90' + ph; return ph; };
+// "Raporu aç" bağlantısı: 30 gün geçerli, şifresiz giriş yapar ve raporu açar.
+function openLink(kid, code, email, phone, quiz) {
+  const token = Utilities.getUuid().replace(/-/g, '');
+  PropertiesService.getScriptProperties().setProperty('A' + token, JSON.stringify({ email: String(email || '').toLowerCase(), phone: String(phone || '').replace(/\D/g, ''), exp: Date.now() + 30 * 864e5 }));
+  return APP_URL + '?ac=' + token + '&k=' + encodeURIComponent(kid) + (quiz ? '' : '&r=' + encodeURIComponent(code));
+}
 const hx = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // Raporun PDF'i: uygulamadaki raporun aynısı (harita hariç).
@@ -294,21 +310,26 @@ function notifyRow(sh, h, r) {
   }
   sh.getRange(r, col('Durum')).clearNote();
   const name = g('Ad'), lvl = g('Seviye') || '-', books = bookList(g('Kitaplar')), note = g("Sara'nın notu");
+  const link = openLink(g('Çocuk kodu'), g('Test kodu'), g('Veli e-posta'), g('Veli telefon'), quiz);
   const text = quiz
-    ? `Merhaba! ${name}, "${g('Form veya kitap')}" kitabının quizini tamamladı. Puan: ${g('E /12')}/12.\n` + (note ? `Not: ${note}\n` : '') + `\nBookoom: ${APP_URL}`
-    : `Merhaba! ${name} için Bookoom okuma raporu hazır. Raporun tamamı ekteki PDF dosyasında.\n\nBaşlangıç kitap seviyesi: ${lvl}\n` +
-      (books.length ? `Önerilen kitaplar: ${books.join(', ')}\n` : '') + (note ? `Not: ${note}\n` : '') +
-      (LV[g('Sonraki form')] ? `Sıradaki adım: ${LV[g('Sonraki form')]} formu (uygulamada hazır).\n` : '') +
-      `\nRaporu uygulamada da görebilirsiniz; testi yaptığınız telefonda Bookoom'u açın: ${APP_URL}\n\nBookoom`;
-  const att = quiz ? [] : [reportPdf(g)];
+    ? `Merhaba! ${name}, "${g('Form veya kitap')}" kitabının quizini tamamladı: ${understood(g('E /12'))}.\n` + (note ? `Not: ${note}\n` : '') + `\nAyrıntılar Bookoom'da: ${link}\n\nBookoom`
+    : `Merhaba! ${name} için Bookoom okuma raporu hazır.\n\nBaşlangıç kitap seviyesi: ${lvl}\n` +
+      (LV[g('Sonraki form')] ? `Sıradaki adım: ${LV[g('Sonraki form')]} formu\n` : '') +
+      `\nRaporun tamamını, önerilen kitapları ve notlarımızı görmek için açın:\n${link}\n\nBookoom`;
+  const html = '<div style="font-family:Arial,sans-serif;color:#14251b;font-size:15px;line-height:1.5;max-width:520px">'
+    + '<div style="font-size:22px;font-weight:bold;color:#1f7a45;margin-bottom:8px">Bookoom</div>'
+    + (quiz ? `<p>Merhaba! <b>${hx(name)}</b>, <b>${hx(g('Form veya kitap'))}</b> kitabının quizini tamamladı: <b>${understood(g('E /12'))}</b>.</p>`
+            : `<p>Merhaba! <b>${hx(name)}</b> için okuma raporu hazır.</p><p>Başlangıç kitap seviyesi: <b style="color:#1f7a45">${hx(lvl)}</b>` + (LV[g('Sonraki form')] ? `<br>Sıradaki adım: <b>${LV[g('Sonraki form')]} formu</b>` : '') + '</p>')
+    + `<p style="margin:22px 0"><a href="${link}" style="background:#1f7a45;color:#fff;text-decoration:none;padding:14px 22px;border-radius:12px;font-weight:bold;display:inline-block">${quiz ? 'Bookoom\'da aç' : 'Raporu aç'}</a></p>`
+    + `<p style="color:#5b6b60;font-size:13px">Bağlantı ${name} panosunu bu cihazda açar, şifre gerekmez. Raporun PDF'ini uygulamadaki "PDF indir" düğmesiyle alabilirsiniz.</p></div>`;
   let done = '';
   if (g('Veli e-posta')) {
-    MailApp.sendEmail(String(g('Veli e-posta')), quiz ? `Bookoom: ${name} quiz sonucu` : `Bookoom: ${name} için okuma raporu hazır`, text, { name: 'Bookoom', replyTo: EMAIL, attachments: att });
+    MailApp.sendEmail(String(g('Veli e-posta')), quiz ? `Bookoom: ${name} quiz sonucu` : `Bookoom: ${name} için okuma raporu hazır`, text, { name: 'Bookoom', replyTo: EMAIL, htmlBody: html });
     done = 'e-posta gönderildi ' + new Date().toLocaleString('tr-TR');
   } else if (g('Veli telefon')) {
-    let ph = String(g('Veli telefon')).replace(/\D/g, ''); if (ph.startsWith('0')) ph = '90' + ph.slice(1); if (ph.length === 10) ph = '90' + ph;
-    const link = 'https://wa.me/' + ph + '?text=' + encodeURIComponent(text.replace(' Raporun tamamı ekteki PDF dosyasında.', ''));
-    MailApp.sendEmail(EMAIL, `Bookoom: ${name} veliye WhatsApp ile haber verin`, `Bu velinin e-postası yok. Bağlantıya dokunup mesajı WhatsApp'tan gönderin` + (att.length ? `, sonra ekteki PDF'i de WhatsApp'tan iletin` : '') + `:\n\n${link}`, { attachments: att });
+    const wa = 'https://wa.me/' + waPhone(g('Veli telefon')) + '?text=' + encodeURIComponent(text);
+    MailApp.sendEmail(EMAIL, `Bookoom: ${name} veliye WhatsApp ile haber verin`, `Bu velinin e-postası yok. Bağlantıya dokunun, WhatsApp hazır mesajla açılır; "Gönder"e basın:\n\n${wa}`,
+      { htmlBody: `<p>Bu velinin e-postası yok (${hx(name)}).</p><p><a href="${wa}" style="background:#25d366;color:#fff;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:bold;display:inline-block">WhatsApp'ta aç ve gönder</a></p><p style="color:#5b6b60;font-size:13px">Gidecek mesaj:</p><pre style="white-space:pre-wrap;font-family:Arial,sans-serif;background:#f3f6f2;padding:10px;border-radius:8px">${hx(text)}</pre>` });
     done = 'WhatsApp bağlantısı Sara\'ya gönderildi ' + new Date().toLocaleString('tr-TR');
   }
   if (done) sh.getRange(r, col('Bildirim')).setValue(done);
