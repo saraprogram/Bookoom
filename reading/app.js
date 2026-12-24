@@ -851,6 +851,28 @@ function shBindBoard(kid, I) {
   app.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => go({ name: 'report', kid: kid.id, code: b.dataset.rc }));
   app.querySelectorAll('[data-ktab2]').forEach(b => b.onclick = () => go({ name: 'dash', kid: kid.id, tab: b.dataset.ktab2, fresh: true }));
 }
+
+// ----- giriş sayfası: kayıtlı aileler için e-posta kutusu en üstte -----
+const _oldWelcome = welcome;
+welcome = function () {
+  _oldWelcome();
+  const h1 = app.querySelector('h1'); if (h1) h1.remove();
+  const lg = app.querySelector('#lg'); if (lg && lg.closest('p')) lg.closest('p').remove();
+  app.insertAdjacentHTML('afterbegin', `<div class="pagehead"><h1>Giriş yap <em>veya</em> kayıt ol</h1></div><div class="card stack" id="signin" style="margin-top:10px"><h2 style="margin:0">Kayıtlı aileler</h2>
+  <p class="sm" style="margin:0">Kayıt olurken yazdığınız e-posta adresini girin. Size bir giriş bağlantısı göndereceğiz; şifre yok.</p>
+  <div><label for="le">E-posta</label><input type="text" id="le" inputmode="email" autocomplete="email" placeholder="ornek@gmail.com"></div>
+  <p id="lm" class="sm" style="margin:0"></p><div><button class="btn" id="ls">Giriş bağlantısı gönder</button></div></div>
+  <h2 style="margin:26px 0 6px">Yeni aileler</h2>`);
+  const b = app.querySelector('#ls'), m = app.querySelector('#lm'), inp = app.querySelector('#le');
+  const send = async () => {
+    const email = inp.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { m.textContent = 'E-posta adresi doğru görünmüyor.'; return; }
+    b.disabled = true; m.textContent = 'Gönderiliyor…';
+    try { await post({ kind: 'login', email }); m.innerHTML = `<b>Bağlantı gönderildi.</b> ${esc(email)} adresine gelen e-postadaki bağlantıyı <b>bu cihazda</b> açın (30 dakika geçerli). E-posta gelmediyse önemsiz (spam) klasörüne bakın.`; }
+    catch (e) { m.textContent = 'Gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.'; b.disabled = false; }
+  };
+  b.onclick = send; inp.onkeydown = e => { if (e.key === 'Enter') send(); };
+};
 // diğer sayfalarda koyu ahşap arka plan kapalı
 const _render0 = render;
 render = function () {
