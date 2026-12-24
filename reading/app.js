@@ -853,7 +853,28 @@ function shBindBoard(kid, I) {
 }
 // diğer sayfalarda koyu ahşap arka plan kapalı
 const _render0 = render;
-render = function () { document.body.dataset.view = ''; return _render0(); };
+render = function () {
+  document.body.dataset.view = '';
+  const lo = document.getElementById('logout'); if (lo) lo.hidden = !(S.contact || S.kids.length);
+  if (view.name === 'logout') return logoutView();
+  return _render0();
+};
+// ----- çıkış: yalnızca bu cihazdaki bilgiler silinir; tablo ve Drive'daki kayıtlar kalır -----
+function logoutView() {
+  const unsent = Object.values(S.tests).filter(t => t.done && !t.sent).length, open = Object.values(S.tests).filter(t => !t.done && t.kind !== 'quiz').length;
+  const warn = unsent ? `<div class="status wait"><b>${unsent} test henüz Bookoom'a gönderilmedi.</b> Çıkış yaparsanız bu kayıtlar silinir. Önce internete bağlanıp birkaç dakika bekleyin.</div>`
+    : open ? `<div class="status wait">Yarım kalan bir test var. Çıkış yaparsanız bu teste bu cihazdan devam edemezsiniz.</div>` : '';
+  app.innerHTML = `<div class="pagehead"><h1>Çıkış yap</h1><p>Bu cihazdaki giriş bilgileri silinir. Çocuklarınızın raporları ve kayıtları Bookoom'da kalır.</p></div>
+  <div class="card stack" style="margin-top:18px">${warn}<p style="margin:0">Tekrar girmek için "E-posta ile giriş" seçeneğini kullanın; e-postanıza gelen bağlantıyla çocuklarınız ve raporları geri gelir.</p>
+  <div class="row"><button class="btn" id="lo-yes">${unsent ? 'Yine de çıkış yap' : 'Çıkış yap'}</button><button class="btn sec" id="lo-no">Vazgeç</button></div></div>`;
+  app.querySelector('#lo-no').onclick = () => go({ name: 'home' });
+  app.querySelector('#lo-yes').onclick = async () => {
+    stopAll(); await clearAll();
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    location.href = '../';
+  };
+}
+{ const lo = document.getElementById('logout'); if (lo) lo.onclick = e => { e.preventDefault(); go({ name: 'logout' }); }; }
 /*SHELF-END*/
 { const q = new URLSearchParams(location.search); if (q.get('giris') || q.get('ac')) checkLoginLink(); else render(); }
 }

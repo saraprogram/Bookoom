@@ -98,3 +98,4 @@ body[data-view=kid] .back{color:#f6eedc;border-color:#f3c15a55;background:#fffff
 @media(prefers-reduced-motion:reduce){.sbk,.ssp,.scv{transition:none!important}}
 html:has(body[data-view=kid]){background:#120a04}
 body[data-view=kid]{background-attachment:fixed;min-height:100vh}
+.nav [hidden]{display:none!important}
