@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookoom · Okuma</title>
+<meta name="description" content="Bookoom: çocuğunuzun okuma seviyesini bulun, seviyesine uygun kitaplar seçin.">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('bookoom.theme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,700&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar"><header class="top">
+<a href="../" class="logo"><img src="logo.jpg" alt="">Bookoom</a>
+<nav class="nav" aria-label="Ana menü"><a href="../">Raf</a><a href="#" id="home">Çocuklarım</a>
+<button class="ico" id="theme" aria-label="Tema değiştir"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></nav>
+</header></div>
+<div class="hero-strip"><div class="eyebrow">Bookoom okuma</div><b>Çocuğunuzun <em>okuma yolculuğu</em></b></div>
+<main id="app" class="wrap"><p>Yükleniyor…</p></main>
+<footer class="foot wrap"><p>Bookoom bir tarama aracıdır, tanı koymaz. Kayıtlar ve raporlar yalnızca Bookoom ekibiyle paylaşılır.</p></footer>
+<script>document.getElementById('theme').onclick=()=>{const r=document.documentElement,n=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=n;try{localStorage.setItem('bookoom.theme',n)}catch(e){}};</script>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="books.js"></script>
+<script src="quizzes.js"></script>
+<script src="wordplay.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

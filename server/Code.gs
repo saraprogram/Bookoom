@@ -10,7 +10,7 @@
  */
 const EMAIL = 'bookoom.kids@gmail.com';
 const TOKEN = 'bookoom-pilot-2026';
-const APP_URL = 'https://saraprogram.github.io/Bookoom/';
+const APP_URL = 'https://saraprogram.github.io/Bookoom/reading/';
 const HEAD = ['Zaman', 'Çocuk kodu', 'Ad', 'Sınıf', 'Test kodu', 'Tür', 'Form veya kitap', 'Kayıt klasörü', 'Veli notu',
   'Durum', 'A /20', 'B /10', 'C /20', 'DDS', 'Doğruluk %', 'E /12', 'Çıkarım /6', 'Seviye', 'Anlama yükü', 'Sonraki form', 'Kitaplar', 'Sara\'nın notu',
   'Veli e-posta', 'Veli telefon', 'Bildirim', 'Ayrıntılar'];

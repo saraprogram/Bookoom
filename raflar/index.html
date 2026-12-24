@@ -311,8 +311,8 @@ details.all{margin-top:10px}details.all summary{cursor:pointer;font-weight:700;m
 <button class="logo" data-go="home"><img class="brandimg" src="logo.jpg" alt="">Bookoom</button>
 <div class="links"><button data-go="home">Raf</button><button data-go="about">Hakkında</button></div>
 <button class="ico" id="theme" aria-label="Tema değiştir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-<a class="btn gold" id="login" href="../">Giriş yap / Kayıt ol</a>
-<a class="btn ghost" id="fam" href="../" hidden>Çocuklarım</a>
+<a class="btn gold" id="login" href="../reading/">Giriş yap / Kayıt ol</a>
+<a class="btn ghost" id="fam" href="../reading/" hidden>Çocuklarım</a>
 <button class="who" id="me" hidden><span class="av" id="av"></span><span style="text-align:left;line-height:1.2"><b id="mename" style="display:block"></b><span class="small" id="melv"></span></span></button>
 </nav>
 <div class="searchbar" id="sb" hidden><input id="q" type="search" placeholder="Kitap, yazar veya yayınevi ara…" aria-label="Kitap ara"></div>
@@ -525,7 +525,7 @@ const go=v=>{
  view=v;render();scrollTo(0,0)};
 document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
- if(e.target.closest('#cta')){location.href='../';return}
+ if(e.target.closest('#cta')){location.href='../reading/';return}
  const wb=e.target.closest('[data-want]');if(wb&&!e.target.closest('#dlg')){const L=wantL(),id=wb.dataset.want,i=L.indexOf(id);if(i>=0)L.splice(i,1);else L.push(id);save();const y=scrollY;render();scrollTo(0,y);return}
  const sb=e.target.closest('.sbk[data-sid]');if(sb){if(sb.closest('.kshelf')){if(touch&&!sb.classList.contains('on')){kopen(sb.closest('.srow'),sb.dataset.sid);touch=false;return}touch=false;open(sb.dataset.sid);return}if(touch&&sb.dataset.sid!==onId){sopen(sb.dataset.sid);touch=false;return}touch=false;open(sb.dataset.sid);return}
  const ss=e.target.closest('[data-step-sh]');if(ss){const ids=['all',...LV.map(l=>l[0])];let k=ids.indexOf(sfilt()?'':sh);k=(k<0?0:k+ +ss.dataset.stepSh+ids.length)%ids.length;sh=ids[k];SF.q=SF.age='';SF.lv='';refreshFilters();refreshShelf();$('scase').scrollIntoView({behavior:'smooth',block:'center'});return}

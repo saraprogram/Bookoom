@@ -1,23 +1,592 @@
 <!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bookoom</title>
-<meta name="description" content="Bookoom: çocuğunuzun okuma seviyesini bulun, seviyesine uygun kitaplar seçin.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-</head>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bookoom rafları</title>
+<meta name="claude:search" content="Bookoom, a Turkish interactive bookshelf for children aged 6 to 14 and their parents. A dark wood library shelf holds colourful book spines that open into covers as you move along; clicking shows details, age, level, reading time and an Amazon button. Has category shelves, search and filters, family sign-in with each child's own shelves and reading dashboard, and a librarian's desk. Like a cosy bookshop.">
+<meta name="description" content="Bookoom: 6–14 yaş çocuklar ve aileler için seviyeye göre seçilmiş basılı çocuk kitapları. Yaş, okuma seviyesi, tahmini okuma süresi ve neden önerdiğimiz, tek bir etkileşimli rafta.">
+<meta name="description" content="Bookoom: çocuklar için özenle seçilmiş kitaplardan oluşan dijital kitaplık. Seviyeye göre raflar, kitap tanıtımları ve okuma süreleri.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600;1,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1a24;--bg2:#142a22;--ink:#f7efdd;--mut:#c8b994;--gold:#e9b85a;--gold2:#b9852c;--wood:#6b3f1f;--wood2:#4a2a13;--wood3:#2e180a;--panel:#173426;--card:#1f4632;--line:#f3c15a2b}
+:root[data-theme=light]{color-scheme:light;--bg:#efe4cc;--bg2:#e6d6b4;--ink:#2a1c10;--mut:#6f5a3c;--panel:#fbf4e4;--card:#f7ecd4;--line:#6b3f1f33}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.6 'DM Sans',system-ui,sans-serif;overflow-x:clip;background:radial-gradient(ellipse 80% 60% at 20% 0,#1d3a52,transparent 60%),radial-gradient(ellipse 70% 60% at 100% 30%,#1f3d2e,transparent 60%),var(--bg)}
+:root[data-theme=light] .hero h1 em,:root[data-theme=light] .eyebrow,:root[data-theme=light] .pagehead h1 em,:root[data-theme=light] .links button[aria-current=true],:root[data-theme=light] .links button:hover,:root[data-theme=light] .blk h4{color:#8a5512}
+:root[data-theme=light] body{background:radial-gradient(ellipse 80% 60% at 50% 0,#fff6e0,transparent 70%),var(--bg)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+a{color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:700 22px 'Cormorant Garamond',Georgia,serif;text-decoration:none;margin-right:auto;background:none;border:0;color:var(--ink);cursor:pointer;padding:0}
+.logo i{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:grid;place-content:center;color:#2a1a05;font:700 19px 'Cormorant Garamond';font-style:normal}
+.links{display:flex;gap:4px;flex-wrap:wrap}
+.links button{white-space:nowrap;flex:none;font:700 15px 'DM Sans';background:none;border:0;color:var(--ink);padding:10px 12px;border-radius:10px;cursor:pointer;min-height:44px}
+.links button:hover,.links button[aria-current=true]{background:#ffffff14;color:var(--gold)}
+:root[data-theme=light] .links button:hover{background:#0000000d}
+.ico{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;display:grid;place-content:center}
+.ico svg{width:20px;height:20px}
+.btn{font:700 15px 'DM Sans';border:0;border-radius:999px;padding:11px 18px;min-height:44px;cursor:pointer;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#2a1a05}
+.gold.done{background:#3d8b5a;color:#fff}
+.ghost{background:#ffffff12;color:var(--ink);border:1px solid var(--line)}
+:root[data-theme=light] .ghost{background:#0000000a}
+.who{display:flex;align-items:center;gap:8px;background:#ffffff12;border:1px solid var(--line);border-radius:999px;padding:4px 14px 4px 4px;cursor:pointer;color:var(--ink);font:inherit;min-height:44px}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#2a1a05;display:grid;place-content:center;font:700 17px 'Cormorant Garamond';flex:none}
+.small{font-size:13px;color:var(--mut);margin:0}
+.searchbar{max-width:1240px;margin:0 auto;padding:0 20px 12px}
+.searchbar input{width:100%;font:17px 'DM Sans';padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:#ffffff10;color:var(--ink);min-height:52px}
+main{max-width:1240px;margin:0 auto;padding:0 20px 40px}
+.hero{text-align:center;padding:34px 0 10px}
+.eyebrow{font:italic 500 18px 'Cormorant Garamond',Georgia,serif;color:var(--gold)}
+.hero h1{font:700 clamp(36px,6vw,58px)/1.04 'Cormorant Garamond',Georgia,serif;margin:4px 0 10px;letter-spacing:-.01em}
+.hero h1 em{font-style:italic;font-weight:700;color:var(--gold)}
+.hero p{max-width:56ch;margin:0 auto;color:var(--mut);font-size:17px}
+.pagehead{padding:30px 0 6px}.pagehead h1{font:700 clamp(30px,5vw,46px)/1.05 'Cormorant Garamond',Georgia,serif;margin:0 0 6px}.pagehead h1 em{color:var(--gold);font-style:italic;font-weight:700}.pagehead p{margin:0;color:var(--mut)}
+.collbar{display:flex;align-items:center;gap:10px;margin:22px 0 0}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px;flex:1}
+.chips button{flex:none;scroll-snap-align:start;font:700 14px 'DM Sans';border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;background:#ffffff0c;color:var(--ink)}
+.chips button[aria-pressed=true]{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#2a1a05;border-color:transparent}
+/* bookcase */
+.case{position:relative;margin-top:26px;padding:16px 16px 0;border-radius:14px 14px 4px 4px;background:linear-gradient(90deg,var(--wood3),var(--wood2) 3%,var(--wood2) 97%,var(--wood3));box-shadow:0 30px 60px #0009}
+.case::before{content:"";position:absolute;inset:16px 16px 26px;border-radius:6px;background:radial-gradient(ellipse 60% 70% at 50% 0,#f6c56a33,transparent 70%),linear-gradient(#1a0f07,#2a190c);box-shadow:inset 0 18px 40px #000c,inset 0 -10px 30px #0008}
+:root[data-theme=light] .case::before{background:radial-gradient(ellipse 60% 70% at 50% 0,#ffe3a055,transparent 70%),linear-gradient(#3a2412,#4b2f17)}
+.lamp{position:absolute;top:16px;left:50%;translate:-50% 0;width:60%;height:120px;background:radial-gradient(ellipse at 50% 0,#ffd98a40,transparent 70%);pointer-events:none;z-index:1}
+.plaque{position:absolute;top:-1px;left:50%;translate:-50% -50%;z-index:2;background:linear-gradient(#f6d27a,#b9852c);color:#3a2204;font:700 15px 'Cormorant Garamond',Georgia,serif;padding:6px 20px;border-radius:6px;box-shadow:0 3px 10px #0009;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+.row{position:relative;z-index:1;display:flex;align-items:flex-end;gap:4px;padding:30px 18px 0;min-height:300px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.row.center{justify-content:safe center}
+.row.big{min-height:420px}
+.row.short{min-height:96px;align-items:center}
+.board{position:relative;z-index:1;height:26px;margin:0 -16px;background:repeating-linear-gradient(90deg,#0000 0 70px,#00000014 70px 72px),linear-gradient(#93592a,var(--wood) 35%,var(--wood2) 80%,var(--wood3));box-shadow:0 18px 26px #000c;border-radius:0 0 4px 4px}
+.empty{color:var(--mut);font-style:italic;padding:0 10px}
+.spine{flex:none;position:relative;border:0;padding:0;cursor:pointer;border-radius:3px 3px 1px 1px;color:#fff;transform-origin:bottom center;transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .3s,box-shadow .3s;
+ background:linear-gradient(90deg,#0004 0,#fff2 7%,#0000 16%,#0000 80%,#0003 100%),var(--c);box-shadow:inset 0 0 0 1px #0002,2px 0 4px #0006}
+.spine::before,.spine::after{content:"";position:absolute;left:0;right:0;height:5px;background:#e9c27a;opacity:.75}
+.spine::before{top:16px}.spine::after{bottom:18px}
+.spine span{position:absolute;inset:30px 0 30px;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;font:700 14px/1.15 'Cormorant Garamond',Georgia,serif;text-shadow:0 1px 2px #0008;padding:0 4px;overflow:hidden}
+.spine small{position:absolute;bottom:26px;left:50%;translate:-50% 0;font:700 10px 'DM Sans';opacity:.85;display:none}
+.spine:hover,.spine:focus-visible,.spine.sel{transform:translateY(-16px) scale(1.04);filter:brightness(1.12);box-shadow:0 0 0 2px var(--gold),0 20px 30px #000b;z-index:2}
+.spine:hover span,.spine.sel span{text-shadow:0 0 10px #000,0 1px 2px #000}
+.spine .tick{position:absolute;top:24px;left:50%;translate:-50% 0;background:var(--gold);color:#2a1d05;border-radius:50%;width:20px;height:20px;display:grid;place-content:center;font-size:12px;z-index:1}
+.face{flex:none;position:relative;border:0;padding:0;cursor:pointer;margin:0 16px;width:min(250px,52vw);aspect-ratio:3/4;border-radius:3px 8px 8px 3px;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s;box-shadow:-8px 0 0 -2px #0005,0 22px 40px #000c,0 0 0 1px #0003;animation:float 6s ease-in-out infinite}
+.face img,.face svg{display:block;width:100%;height:100%;object-fit:cover}
+.face::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#0000 30%,#ffffff2e 45%,#0000 60%);transform:translateX(-100%);transition:transform .8s}
+.face:hover::after,.face:focus-visible::after{transform:translateX(100%)}
+.face:hover,.face:focus-visible{transform:translateY(-10px) rotate(-1deg)}
+.face em{position:absolute;top:12px;left:12px;background:var(--gold);color:#2a1d05;font:700 12px 'DM Sans';font-style:normal;padding:4px 10px;border-radius:999px;z-index:1}
+@keyframes float{50%{transform:translateY(-6px)}}
+.face:hover{animation:none}
+.shelfnav{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px;flex-wrap:wrap}
+.hint{color:var(--mut);font-size:14px;margin:0}
+/* sections */
+.sec{margin-top:56px}
+.sec h2{font:700 clamp(24px,3.5vw,32px)/1.1 'Cormorant Garamond',Georgia,serif;margin:0 0 6px}
+.sec>p{color:var(--mut);margin:0 0 6px}
+.about{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.card{background:linear-gradient(160deg,var(--card),var(--panel));border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h3{font:700 19px 'Cormorant Garamond',Georgia,serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mut)}
+footer{border-top:1px solid var(--line);margin-top:50px}
+footer div{max-width:1240px;margin:0 auto;padding:22px 20px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+/* dialog */
+.dlg{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:10;overflow:auto}
+.dlg.on{display:grid}
+.open{max-width:980px;width:100%;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);border-radius:20px;overflow:hidden;animation:pop .4s cubic-bezier(.2,.8,.2,1);box-shadow:0 40px 90px #000,0 0 0 1px #f3c15a55;background:var(--panel)}
+@keyframes pop{from{transform:translateY(30px) scale(.96) rotateX(6deg);opacity:0}}
+.ocov{background:radial-gradient(ellipse at 50% 30%,#ffffff18,transparent 70%),linear-gradient(160deg,var(--wood2),var(--wood3));display:grid;place-items:center;padding:28px}
+.ocov img,.ocov svg{width:100%;max-width:330px;aspect-ratio:3/4;object-fit:cover;border-radius:3px 8px 8px 3px;box-shadow:-8px 0 0 -2px #0006,0 24px 40px #000c}
+.info{padding:28px;display:flex;flex-direction:column;gap:14px;max-height:92vh;overflow:auto}
+.info h3{font:700 30px/1.1 'Cormorant Garamond',Georgia,serif;margin:0}
+.by{color:var(--mut);margin:-6px 0 0}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.facts div{border-top:1px solid var(--line);padding-top:6px}.facts b{display:block;font-size:16px}.facts span{font-size:12px;color:var(--mut)}
+.blk h4{font:700 italic 24px/1.15 'Cormorant Garamond',Georgia,serif;color:var(--gold);margin:0 0 4px}.blk p{margin:0;font-size:17px;line-height:1.6}
+.dline{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:6px}
+.meter{height:8px;border-radius:6px;background:#ffffff1a;overflow:hidden;margin-top:4px}.meter i{display:block;height:100%}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.amz{background:#ff9900;color:#111}
+.x{position:absolute;right:14px;top:14px}
+/* kid + dash */
+.tabs{display:flex;gap:8px;margin-top:18px}
+.tabs button{font:700 15px 'DM Sans';border:0;border-radius:12px;padding:12px 20px;min-height:44px;cursor:pointer;background:#ffffff10;color:var(--mut)}
+.tabs button[aria-selected=true]{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#2a1a05}
+.dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-top:24px}
+.c-hero{grid-column:span 12;display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+.badge{width:140px;height:140px;border-radius:50%;background:conic-gradient(var(--gold) var(--p),#ffffff18 0);display:grid;place-content:center}
+.badge div{width:116px;height:116px;border-radius:50%;background:var(--panel);display:grid;place-content:center;text-align:center}
+.badge b{font:700 36px/1 'Cormorant Garamond'}.badge span{font-size:13px;color:var(--mut)}
+.map{display:flex;height:46px;border-radius:12px;overflow:hidden;position:relative;margin:10px 0 6px}
+.map div{flex:15;display:grid;place-content:center;font-size:12px;font-weight:800;color:#fff;opacity:.55}
+.map div.on{opacity:1;box-shadow:inset 0 0 0 3px var(--gold)}
+.pin{position:absolute;top:-6px;bottom:-6px;width:4px;background:var(--gold);border-radius:2px;box-shadow:0 0 10px var(--gold)}
+.stats{grid-column:span 12;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.stat b{font:700 38px/1 'Cormorant Garamond';color:var(--gold);display:block}.stat span{color:var(--mut);font-size:14px}
+.c-week{grid-column:span 7}.c-log{grid-column:span 5}.c-jour{grid-column:span 7}.c-note{grid-column:span 5}
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;height:170px}
+.bars div{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bars i{width:100%;max-width:38px;border-radius:8px 8px 3px 3px;background:linear-gradient(var(--gold),var(--gold2));min-height:3px}
+.bars i.zero{background:#ffffff18}.bars span{font-size:12px;color:var(--mut)}.bars em{font-style:normal;font-size:12px;font-weight:800}
+.goal{height:10px;border-radius:6px;background:#ffffff18;overflow:hidden;margin:6px 0 4px}.goal i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold))}
+.mins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.mins button{font:700 16px 'DM Sans';border:1px solid #f3c15a55;background:#f3c15a14;color:var(--ink);border-radius:14px;min-height:56px;cursor:pointer}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:#ffffff08;border-radius:12px;padding:10px 12px}
+.steps .dot{width:34px;height:34px;border-radius:50%;display:grid;place-content:center;font-weight:800;font-size:13px;color:#fff}
+.steps b{font:700 17px 'Cormorant Garamond'}
+.note{font:500 italic 19px/1.4 'Cormorant Garamond',Georgia,serif;margin:0 0 10px}
+.form{max-width:560px;margin:30px auto 0}
+.form label{display:block;font-weight:800;margin:14px 0 6px}
+.form input,.form select,.form textarea,.adm input,.adm select,.adm textarea{width:100%;font:16px 'DM Sans';padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#ffffff0d;color:var(--ink);min-height:48px}
+.form select option,.adm select option{color:#000}
+.err{color:#ff9b8a;font-weight:700;min-height:1.5em;margin:8px 0 0}
+.kidcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:24px}
+.kidcard{text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:8px}
+.kidcard:hover{border-color:var(--gold)}.kidcard .av{width:56px;height:56px;font-size:24px}
+.tsteps{list-style:none;padding:0;margin:16px 0;display:grid;gap:10px;counter-reset:s}
+.tsteps li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:#ffffff08;border-radius:14px;padding:12px}
+.tsteps li::before{counter-increment:s;content:counter(s);width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#2a1a05;display:grid;place-content:center;font:700 18px 'Cormorant Garamond'}
+.tsteps b{display:block}.prog{display:flex;gap:6px;margin:0 0 18px}.prog i{flex:1;height:6px;border-radius:4px;background:#ffffff18}.prog i.on{background:var(--gold)}
+/* admin */
+.adm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;margin-top:22px}
+.alist{display:grid;gap:8px;max-height:72vh;overflow:auto}
+.alist button{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:#ffffff08;border:1px solid var(--line);border-radius:12px;padding:8px;cursor:pointer}
+.alist button[aria-current=true]{border-color:var(--gold)}
+.alist img,.alist .sw{width:44px;height:58px;object-fit:cover;border-radius:3px}
+.adm label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cats{display:flex;flex-wrap:wrap;gap:6px}.cats label{display:flex;align-items:center;gap:6px;font-weight:600;margin:0;background:#ffffff0a;border-radius:999px;padding:6px 12px;min-height:40px}
+.cats input{width:auto;min-height:0}
+@media(max-width:900px){.about{grid-template-columns:1fr}.adm{grid-template-columns:1fr}.c-week,.c-log,.c-jour,.c-note{grid-column:span 12}.stats{grid-template-columns:1fr 1fr}.c-hero{grid-template-columns:1fr}}
+@media(max-width:720px){.open{grid-template-columns:1fr}.info{max-height:none}.ocov img,.ocov svg{max-width:200px}.facts{grid-template-columns:1fr 1fr}.links{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap}.row{min-height:250px}.row.big{min-height:360px}.g3{grid-template-columns:1fr 1fr}}
+
+/* v3 library hero */
+.lib{position:relative;min-height:calc(100svh - 70px);display:flex;flex-direction:column;overflow:hidden;margin:0 calc(50% - 50vw);background:radial-gradient(ellipse 30% 40% at 82% 18%,#ffd98a2e,transparent 70%),radial-gradient(ellipse 60% 50% at 50% 100%,#e8a24a22,transparent 70%),linear-gradient(#24170d,#130b05);color:#f6eedc}
+.lib .wall{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 120px,#ffffff05 120px 122px);pointer-events:none}
+.lib .win{position:absolute;right:7%;top:8%;width:min(200px,20vw);aspect-ratio:3/4;border-radius:100px 100px 8px 8px;background:linear-gradient(#1c2b55,#2c3f73 60%,#5d6f9a);box-shadow:0 0 0 10px #3b2110,0 0 80px #7fa0ff30;overflow:hidden}
+.lib .win::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000 calc(50% - 4px),#3b2110 calc(50% - 4px) calc(50% + 4px),#0000 0),linear-gradient(#0000 calc(55% - 4px),#3b2110 calc(55% - 4px) calc(55% + 4px),#0000 0)}
+.lib .win::after{content:"";position:absolute;right:22%;top:16%;width:30px;height:30px;border-radius:50%;box-shadow:-8px 5px 0 0 #f6eccb}
+.lib .hl{position:absolute;left:9%;top:0;width:2px;height:12vh;background:#8a6a3c}
+.lib .hl::after{content:"";position:absolute;left:-34px;bottom:-30px;width:70px;height:40px;border-radius:40px 40px 6px 6px;background:linear-gradient(#c58b3a,#7d5220);box-shadow:0 30px 120px 50px #ffcf7a30}
+.lib .back{position:absolute;left:0;right:0;bottom:30%;height:22%;display:flex;gap:3px;align-items:flex-end;padding:0 4vw;filter:blur(2.5px) brightness(.45);opacity:.85}
+.lib .back i{flex:1;max-width:26px;border-radius:2px 2px 0 0}
+.lib .back::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:12px;background:#3b2110}
+.lib .lh{position:relative;z-index:2;text-align:center;padding:5vh 20px 0}
+.lib .ew{font:700 12px 'DM Sans';letter-spacing:.2em;color:#e8b65a;text-transform:uppercase}
+.lib h1{font:700 clamp(34px,5.6vw,64px)/1.03 'Cormorant Garamond',Georgia,serif;margin:8px 0 0;color:#f6eedc;text-shadow:0 4px 30px #000a}
+.lib h1 em{font-style:italic;font-weight:600;color:#e8b65a}
+.lib .stg{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:flex-end;max-width:1240px;width:100%;margin:0 auto;padding:0 24px}
+.lib .row3{display:flex;align-items:flex-end;justify-content:center;gap:4px;min-height:330px;padding-top:20px}
+.lib .sd{display:flex;align-items:flex-end;gap:4px;overflow:hidden;flex:1}.lib .sd.l{justify-content:flex-end}
+.hsp{flex:none;position:relative;border:0;padding:0;cursor:pointer;border-radius:3px 3px 1px 1px;color:#fff;background:linear-gradient(90deg,#0005,#fff3 8%,#0000 18%,#0000 82%,#0004),var(--c);box-shadow:inset 0 0 0 1px #0002,2px 0 5px #0007;transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .3s,box-shadow .3s}
+.hsp::before,.hsp::after{content:"";position:absolute;left:0;right:0;height:4px;background:#ecc77f;opacity:.8}.hsp::before{top:14px}.hsp::after{bottom:16px}
+.hsp span{position:absolute;inset:26px 0;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;font:600 13px/1.15 'Cormorant Garamond',Georgia,serif;text-shadow:0 1px 2px #000a;padding:0 3px;overflow:hidden}
+.hsp:hover,.hsp[aria-pressed=true]{transform:translateY(-18px);filter:brightness(1.15);box-shadow:0 0 0 2px #e8b65a,0 18px 28px #000b}
+.hsp b{position:absolute;top:-2px;left:50%;translate:-50% 0;font-size:12px;background:#e8b65a;color:#2a1a05;border-radius:50%;width:20px;height:20px;display:grid;place-content:center}
+.hft{flex:none;position:relative;width:clamp(170px,19vw,250px);aspect-ratio:3/4;margin:0 18px;border:0;padding:0;cursor:pointer;border-radius:3px 9px 9px 3px;overflow:hidden;background:#000;box-shadow:-9px 0 0 -2px #0006,0 26px 50px #000d;transition:transform .35s}
+.hft:hover{transform:translateY(-8px) rotate(-1deg)}
+.hft img,.hft svg{width:100%;height:100%;object-fit:cover;display:block;animation:hin .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes hin{from{opacity:0;transform:translateX(30px) scale(.96)}}
+.hft em{position:absolute;bottom:10px;left:10px;right:10px;background:#000a;font:700 12px 'DM Sans';font-style:normal;padding:6px 8px;border-radius:8px;text-align:center;color:#fff}
+.lib .ldg{height:30px;margin:0 -24px;background:repeating-linear-gradient(90deg,#0000 0 90px,#00000018 90px 92px),linear-gradient(#8c5428,#5a341a 40%,#3b2110 80%,#241206);box-shadow:0 22px 30px #000}
+.lib .hcap{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:16px 0 22px;flex-wrap:wrap}
+.lib .hcap p{margin:0;color:#cbbd9c;font-size:14px}.lib .hcap b{font:700 18px 'Cormorant Garamond',Georgia,serif;color:#f6eedc}
+.lib .btn.ghost{color:#f6eedc;background:#ffffff12;border-color:#f3c15a33}
+.btn.ok{background:#3d8b5a!important;color:#fff!important}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px}
+.cbk{background:var(--card,#1c140c);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,border-color .25s}
+.cbk:hover{transform:translateY(-4px);border-color:var(--gold)}
+.cbk .cv{aspect-ratio:3/4;border:0;padding:0;cursor:pointer;background:#000;display:block;width:100%}
+.cbk .cv img,.cbk .cv svg{width:100%;height:100%;object-fit:cover;display:block}
+.cbk .bd{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cbk h3{font:700 17px/1.2 'Cormorant Garamond',Georgia,serif;margin:0}
+.cbk p{margin:0;font-size:14px;opacity:.8;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ctags{display:flex;flex-wrap:wrap;gap:6px}.ctag{font-size:12px;font-weight:700;background:#8881;border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.cbk .btn{margin-top:auto}
+.flt .chips{flex-wrap:wrap;overflow:visible}
+.flt{display:flex;flex-wrap:wrap;gap:18px;margin:0 0 22px}.flt .fg{display:flex;flex-direction:column;gap:6px}.flt .fg>span{font-size:12px;letter-spacing:.12em;font-weight:800;opacity:.75}
+.wlist{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 16px}
+.wlist button{flex:none;width:120px;border:0;padding:0;background:none;color:inherit;cursor:pointer;text-align:left;font:700 13px 'DM Sans'}
+.wlist img,.wlist svg{width:120px;aspect-ratio:3/4;object-fit:cover;border-radius:3px 7px 7px 3px;display:block;margin-bottom:6px;box-shadow:0 8px 16px #0008}
+@media(max-width:760px){.lib .hl{display:none}.lib .win{top:32%;right:6%;width:70px;opacity:.6}.lib .back{bottom:34%}.lib .sd .hsp:nth-child(n+4){display:none}.hft{margin:0 10px}.lib .row3{min-height:290px}}
+@media(prefers-reduced-motion:reduce){.hsp,.hft,.hft img{transition:none;animation:none}}
+
+/* v4 storybook shelf */
+.brandimg{width:40px;height:40px;border-radius:10px;display:block}
+.scene{position:relative;overflow:hidden;margin:0 calc(50% - 50vw);padding:40px 0 30px;background:radial-gradient(ellipse 30% 40% at 85% 15%,#ffd98a26,transparent 70%),radial-gradient(ellipse 35% 45% at 8% 20%,#ffcf7a22,transparent 70%),linear-gradient(#24170d,#120a04);color:#f6eedc}
+.scene .wall{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 120px,#ffffff05 120px 122px);pointer-events:none}
+.bsh{position:absolute;inset:0;pointer-events:none;filter:blur(3px);opacity:.42}
+.bsh div{position:absolute;left:0;right:0;height:150px;display:flex;align-items:flex-end;gap:3px;padding:0 2vw;border-bottom:10px solid #3b2110}
+.bsh i{flex:1;max-width:22px;border-radius:2px 2px 0 0}
+.lampg{position:absolute;top:20px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,#ffcf7a 0,#ffcf7a00 65%);opacity:.28;pointer-events:none;animation:flick 6s ease-in-out infinite}
+.lampg.l{left:-120px}.lampg.r{right:-120px;animation-delay:-3s}
+@keyframes flick{50%{opacity:.2}}
+.shero{position:relative;text-align:center;max-width:1100px;margin:0 auto;padding:0 20px}
+.shero .ew{font:700 12px 'DM Sans';letter-spacing:.2em;color:#e8b65a;text-transform:uppercase}
+.shero h1{font:700 clamp(20px,5.8vw,56px)/1.04 'Cormorant Garamond',Georgia,serif;white-space:nowrap;margin:10px 0 8px;color:#f6eedc;text-shadow:0 4px 30px #000a}
+.shero h1 em{font-style:italic;font-weight:600;color:#e8b65a}
+.shero p{color:#d9cba8;margin:0 auto;max-width:600px;font-size:17px}
+.slab{display:inline-block;margin-top:12px;font:700 13px 'DM Sans';color:#e8b65a;border:1px solid #e8b65a44;border-radius:999px;padding:4px 14px;background:#0003}
+.scase{position:relative;max-width:1400px;margin:26px auto 0;padding:0 12px}
+.spw{position:relative;margin-bottom:24px}
+.srx{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding:40px 46px 0}
+.srow{display:flex;align-items:flex-end;justify-content:center;gap:3px;min-width:max-content;margin:0 auto;height:330px}
+.splank{height:26px;border-radius:3px;background:repeating-linear-gradient(90deg,#0000 0 140px,#00000020 140px 142px),linear-gradient(#8c5428,#5a341a 35%,#3b2110 80%,#1a0c04);box-shadow:0 18px 30px #000a,inset 0 2px 0 #ffffff1c}
+.sbe{position:absolute;bottom:26px;width:30px;height:120px;pointer-events:none;z-index:2;background:linear-gradient(90deg,#8a6420,#e9c27a 40%,#a87a2a 70%,#6b4a14);clip-path:polygon(0 0,100% 18%,100% 100%,0 100%);border-radius:3px}
+.sbe.l{left:10px}.sbe.r{right:10px;transform:scaleX(-1)}
+.sbk{flex:none;position:relative;height:var(--h);width:var(--w);border:0;padding:0;background:none;cursor:pointer;perspective:900px;transition:width .55s cubic-bezier(.2,.8,.2,1),height .55s cubic-bezier(.2,.8,.2,1),transform .4s,margin .4s;color:#fff}
+.sbk.on{width:210px;height:290px;z-index:3}
+.sbk.lean{transform:rotate(-4deg);transform-origin:bottom right;margin-left:10px}
+.sbk.lean.on{transform:none;margin-left:3px}
+.ssp{position:absolute;inset:0;border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,#0006,#ffffff38 9%,#0000 20%,#0000 80%,#0005),var(--c);box-shadow:inset 0 0 0 1px #0002,2px 0 4px #0008;transition:opacity .35s,transform .55s;transform-origin:left center}
+.ssp::before,.ssp::after{content:"";position:absolute;left:0;right:0;height:5px;background:linear-gradient(#f4d58d,#b88a35);box-shadow:0 7px 0 -3px #e7c07a}
+.ssp::before{top:12px}.ssp::after{bottom:18px}
+.ssp span{position:absolute;inset:30px 2px 32px;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;text-align:center;font:700 15px/1.05 'Cormorant Garamond',Georgia,serif;text-shadow:0 1px 2px #000b;overflow:hidden}
+.ssp b{position:absolute;top:-10px;left:50%;translate:-50% 0;font-size:11px;background:#e8b65a;color:#2a1a05;border-radius:50%;width:20px;height:20px;display:grid;place-content:center}
+.scv{position:absolute;inset:0;border-radius:3px 8px 8px 3px;overflow:hidden;opacity:0;transform:rotateY(-80deg);transform-origin:left center;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .3s;box-shadow:-6px 0 0 -2px #0007,0 20px 36px #000c;background:var(--c)}
+.scv img,.scv svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.sbk.on .scv{opacity:1;transform:none}.sbk.on .ssp{opacity:0;transform:rotateY(80deg)}
+.sstrip{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#0000,#000c 40%);font:700 13px 'DM Sans';padding:22px 8px 9px;text-align:center;color:#fff}
+.kshelf{position:relative;margin:34px 0 10px}
+.kplate{position:relative;z-index:5;display:table;margin:0 auto -6px;padding:10px 26px;border-radius:7px;background:linear-gradient(#f0d08a,#b8862f 55%,#9c6f22);color:#2e1c05;font:700 24px/1.1 'Cormorant Garamond',Georgia,serif;box-shadow:inset 0 1px 0 #fff8,0 4px 10px #0007}
+.kshelf .srx{padding-top:30px}.kshelf .srow{height:320px}
+.kempty{text-align:center;color:#d9cba8;font-style:italic;margin:12px 0 0}
+.ulscale{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0 2px}
+.ulscale span{border-radius:8px;padding:6px 8px;opacity:.45;border:2px solid transparent;display:flex;flex-direction:column;line-height:1.2}
+.ulscale small{font-size:12px;opacity:.85}
+.ulscale .hafif{background:#cfe8c7;color:#1f4a1a}.ulscale .orta{background:#f6dfa8;color:#5a3d06}.ulscale .derin{background:#f2c1b3;color:#6b1f0e}
+.ulscale .cur{opacity:1;border-color:currentColor;font-weight:700}
+.booms{display:inline-flex;gap:3px}.booms i{width:18px;height:18px;background:#8884;clip-path:polygon(50% 0,61% 32%,95% 20%,72% 48%,100% 70%,64% 68%,58% 100%,42% 72%,10% 92%,28% 62%,0 40%,34% 36%,22% 6%,46% 26%)}.booms i.on{background:#e8a400}
+.sseal{position:absolute;top:-14px;right:-14px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6dc9a,#c08a34 60%,#8a5d1c);color:#3a2306;display:grid;place-content:center;text-align:center;font:700 11px/1.05 'DM Sans',sans-serif;box-shadow:0 4px 10px #0008,inset 0 0 0 3px #f3d48a66;transform:rotate(12deg);z-index:4;opacity:0;transition:opacity .3s}
+.sbk.on .kshelf{position:relative;margin:34px 0 10px}
+.kplate{position:relative;z-index:5;display:table;margin:0 auto -6px;padding:10px 26px;border-radius:7px;background:linear-gradient(#f0d08a,#b8862f 55%,#9c6f22);color:#2e1c05;font:700 24px/1.1 'Cormorant Garamond',Georgia,serif;box-shadow:inset 0 1px 0 #fff8,0 4px 10px #0007}
+.kshelf .srx{padding-top:30px}.kshelf .srow{height:320px}
+.kempty{text-align:center;color:#d9cba8;font-style:italic;margin:12px 0 0}
+.ulscale{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0 2px}
+.ulscale span{border-radius:8px;padding:6px 8px;opacity:.45;border:2px solid transparent;display:flex;flex-direction:column;line-height:1.2}
+.ulscale small{font-size:12px;opacity:.85}
+.ulscale .hafif{background:#cfe8c7;color:#1f4a1a}.ulscale .orta{background:#f6dfa8;color:#5a3d06}.ulscale .derin{background:#f2c1b3;color:#6b1f0e}
+.ulscale .cur{opacity:1;border-color:currentColor;font-weight:700}
+.booms{display:inline-flex;gap:3px}.booms i{width:18px;height:18px;background:#8884;clip-path:polygon(50% 0,61% 32%,95% 20%,72% 48%,100% 70%,64% 68%,58% 100%,42% 72%,10% 92%,28% 62%,0 40%,34% 36%,22% 6%,46% 26%)}.booms i.on{background:#e8a400}
+.sseal{opacity:1}
+.sbk.sfill{cursor:default;pointer-events:none;filter:saturate(.35) brightness(.45)}
+.sbk:not(.sfill):hover .ssp{filter:brightness(1.12)}
+.splates{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:1240px;margin:4px auto 0;padding:0 16px}
+.splate{min-height:44px;border:0;cursor:pointer;padding:8px 18px;border-radius:6px;background:linear-gradient(#f0d08a,#b8862f 55%,#9c6f22);color:#2e1c05;font:700 15px 'Cormorant Garamond',Georgia,serif;box-shadow:inset 0 1px 0 #fff8,0 4px 10px #0007;position:relative}
+.splate::before,.splate::after{content:"";position:absolute;top:50%;width:5px;height:5px;border-radius:50%;background:#6b4a14;translate:0 -50%}.splate::before{left:6px}.splate::after{right:6px}
+.splate[aria-pressed=true]{outline:2px solid #f6eedc;outline-offset:3px}
+.splate.all{background:linear-gradient(#e8dcc0,#a89a7a)}
+.sfilters{margin:30px 0 0;background:var(--card,#1c140c);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)) auto;gap:12px;align-items:end}
+.sfilters label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:800;margin:0}
+.scount{grid-column:1/-1;margin:0;font-size:15px;opacity:.85}
+.blist{columns:3 260px;gap:28px;padding:0;list-style:none}
+.blist li{break-inside:avoid;padding:7px 0;border-bottom:1px solid var(--line)}
+.blist button{background:none;border:0;padding:0;cursor:pointer;text-align:left;font:700 18px 'Cormorant Garamond',Georgia,serif;color:inherit}
+.blist button:hover{color:var(--gold)}
+.blist span{display:block;font-size:13px;opacity:.75}
+.proto{background:#ffd81426;border:1px solid #ffd81488;border-radius:12px;padding:10px 14px;margin:14px 0 0;font-size:14px}
+.ddots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}.ddots i{width:9px;height:9px;border-radius:50%;background:#8884}.ddots i.on{background:var(--gold)}
+.ftlink{background:none;border:0;color:var(--gold);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
+@media(max-width:760px){.sfilters{grid-template-columns:1fr 1fr}.sfilters label:first-child{grid-column:1/-1}}
+@media(max-width:600px){.srx{padding:40px 40px 0}.srow{height:300px}.sbk.on{height:260px;width:186px}.sbe{width:22px;height:96px}}
+@media(prefers-reduced-motion:reduce){.sbk,.ssp,.scv,.lampg{transition:none!important;animation:none!important}}
+
+.sfbar{margin:26px 0 0;background:linear-gradient(160deg,var(--card),var(--panel));border:1px solid var(--line);border-radius:18px;padding:18px}
+.sfind{display:flex;gap:10px;margin:0 0 14px}.sfind input{flex:1;font-size:17px;min-height:50px}
+.scount{margin:4px 0 0}
+:root[data-theme] body[data-view=kid]{background:radial-gradient(ellipse 30% 40% at 85% 10%,#ffd98a1f,transparent 70%),radial-gradient(ellipse 35% 45% at 8% 15%,#ffcf7a1a,transparent 70%),linear-gradient(#24170d,#120a04) fixed}
+:root[data-theme] body[data-view=kid] .pagehead h1{color:#f6eedc}:root[data-theme] body[data-view=kid] .pagehead p{color:#d9cba8}
+:root[data-theme] body[data-view=kid] .tabs button{color:#f6eedc}
+:root[data-theme] body[data-view=kid] .top{background:var(--bg)}
+.sfbar{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:14px;align-items:end;background:var(--panel)!important;border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:26px 0 0;box-shadow:0 10px 30px #0000000f}
+.sfbar label{display:flex;flex-direction:column;gap:6px;font:700 14px 'DM Sans',sans-serif;margin:0}
+.sfbar input,.sfbar select{min-height:46px;font:16px 'DM Sans',sans-serif;border-radius:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:10px 12px;width:100%}
+:root[data-theme=light] .sfbar input,:root[data-theme=light] .sfbar select{background:#fff}
+.sfbar .scount{grid-column:1/-1;margin:2px 0 0;font-size:15px}
+@media(max-width:760px){.sfbar{grid-template-columns:1fr 1fr}.sfbar label:first-child{grid-column:1/-1}}
+details.all{margin-top:10px}details.all summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+</style>
+<script type="application/ld+json" id="ld">{}</script></head>
 <body>
-<header class="top"><a href="#" class="logo" id="home">Bookoom<span>okuma seviyesi</span></a><span class="ver">Test sürümü 0.12</span></header>
-<main id="app" class="wrap"><p>Yükleniyor…</p></main>
-<footer class="foot wrap"><p>Bookoom bir tarama aracıdır, tanı koymaz. Kayıtlar ve raporlar yalnızca Bookoom ekibiyle paylaşılır.</p></footer>
-<script src="config.js"></script>
-<script src="data.js"></script>
-<script src="books.js"></script>
-<script src="quizzes.js"></script>
-<script src="wordplay.js"></script>
-<script src="app.js"></script>
-</body>
-</html>
+<div class="top"><nav class="nav" aria-label="Ana menü">
+<button class="logo" data-go="home"><img class="brandimg" src="logo.jpg" alt="">Bookoom</button>
+<div class="links"><button data-go="home">Raf</button><button data-go="about">Hakkında</button></div>
+<button class="ico" id="theme" aria-label="Tema değiştir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+<a class="btn gold" id="login" href="reading/">Giriş yap / Kayıt ol</a>
+<a class="btn ghost" id="fam" href="reading/" hidden>Çocuklarım</a>
+<button class="who" id="me" hidden><span class="av" id="av"></span><span style="text-align:left;line-height:1.2"><b id="mename" style="display:block"></b><span class="small" id="melv"></span></span></button>
+</nav>
+<div class="searchbar" id="sb" hidden><input id="q" type="search" placeholder="Kitap, yazar veya yayınevi ara…" aria-label="Kitap ara"></div>
+</div>
+<main id="main"></main>
+<footer><div><span style="font:700 18px 'Cormorant Garamond'">Bookoom</span><span class="small">Bookoom bir tarama aracıdır, tanı koymaz. Kayıtlar ve raporlar yalnızca Bookoom ekibiyle paylaşılır. Kapak görselleri yayınevlerine aittir; tanıtım amacıyla kullanılmıştır.</span></div></footer>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-label="Kitap ayrıntısı"><div class="open" id="open" style="position:relative"></div></div>
+<script>if(/[?&](giris|ac)=/.test(location.search))location.replace('reading/'+location.search+location.hash);</script>
+<script>
+{
+const SEED=[{"id": "BK001", "t": "Dünyayı Okuyan Çocuk", "a": "Mert Arık", "il": "Serdar Turalı", "p": "Timaş Çocuk", "y": "2026", "pg": 22, "w": 480, "s": 21, "ul": "orta", "age": "6–10", "c": "#56b251", "cov": 1, "cats": ["seckisi", "doga", "ilk", "egitici"], "d": "Bir sabah öğretmen sınıfa sorar: \"Bugün ne okuyalım?\" Çocuklar okumanın yalnızca harflerden ibaret olmadığını keşfeder: resimler, gökyüzü, güneş ve ağaçlar da okunabilir.", "l": "Okumanın harflerin ötesinde bir anlama becerisi olduğunu; resimleri ve doğayı gözlemleyip yorumlamayı.", "why": "Okumaya yeni başlayan çocuklara okumayı merak ve keşif olarak sevdirir. Kısa, neşeli ve sohbet açan bir kitap."}, {"id": "BK002", "t": "Tıfıl Şerlok: Bir Japon Balığı Vakası", "a": "Pascal Prévot", "il": "Art Grootfontein", "p": "Koç Üniversitesi Yayınları", "y": "", "pg": 37, "w": 1424, "s": 35, "ul": "derin", "age": "", "c": "#3fa7b3", "cov": 1, "cats": ["seckisi", "macera", "egitici"], "d": "Küçük dedektif Tıfıl Şerlok gece yarısı okulunda yanan bir ışık görür. Arkadaşlarıyla ipuçlarını izler; okur da metnin içindeki bulmacaları çözerek soruşturmaya katılır.", "l": "Dikkatli gözlem, ipuçlarını birleştirme ve neden-sonuç kurma; çıkarım becerisi.", "why": "Bulmacalı yapısıyla okurken düşündürür. Çıkarım sorularında güçlenmek isteyen Yaprak okurlarına çok uygun."}, {"id": "BK003", "t": "Bay Pisboğaz", "a": "Roger Hargreaves", "il": "", "p": "Doğan Yayınları", "y": "2025", "pg": 17, "w": 551, "s": 32, "ul": "derin", "age": "", "c": "#e8812f", "cov": 0, "cats": ["macera", "resimli", "egitici"], "d": "Bay Pisboğaz yemeye bayılır; yedikçe acıkır, acıktıkça yer. Bir gün keşfettiği mağaradaki merdiven onu bir devin dev sofrasına götürür ve orada önemli bir ders öğrenir.", "l": "Ölçülü ve sağlıklı beslenme; verilen sözü tutmanın değeri.", "why": "Komik ve abartılı anlatımıyla çocukları güldürürken sağlıklı alışkanlıklar üzerine konuşma fırsatı verir."}, {"id": "BK004", "t": "Çizgili", "a": "Joanne Partis", "il": "Joanne Partis", "p": "Türkiye İş Bankası Kültür Yayınları", "y": "2010", "pg": 18, "w": 167, "s": 28, "ul": "hafif", "age": "", "c": "#f2a541", "cov": 0, "cats": ["hayvan", "macera", "ilk", "resimli"], "d": "Annesi ile babası uyurken Çizgili ormana tek başına gider. Arılar, timsahlar ve kocaman bir balina... Maceradan sonra eve dönen Çizgili, ailesinin neden uyardığını anlar.", "l": "Aile kurallarının nedenini anlamak; tehlike karşısında akıllıca çözüm bulmak.", "why": "Az kelimeli, akıcı ve heyecanlı. İlk okurların bir kitabı baştan sona tek başına bitirme sevincini yaşaması için ideal."}, {"id": "BK005", "t": "İşte Mert! Okul Konseri", "a": "Sally Rippin", "il": "", "p": "Türkiye İş Bankası Kültür Yayınları", "y": "", "pg": 37, "w": 1109, "s": 32, "ul": "orta", "age": "", "c": "#f2c230", "cov": 1, "cats": ["seckisi", "egitici"], "d": "Mert okul konserinde şarkı söylemek ister ama tek başına sahneye çıkmaktan çekinir. Seçmelerde sesi çıkmayınca cesaretini yeniden bulmanın yolunu arar.", "l": "Sahne heyecanıyla baş etmek, cesaret ve arkadaşlık; duyguları tanıyıp adlandırmak.", "why": "Okul hayatından tanıdık bir durumu sıcak bir dille anlatır. Çocuklar Mert'in duygularında kendilerini bulur."}, {"id": "BK006", "t": "Nazoşi Teyze Bir Kedi Daha İstiyor", "a": "Anıl Basılı", "il": "Ege Karadayı", "p": "Timaş Çocuk", "y": "2024", "pg": 27, "w": 887, "s": 31, "ul": "orta", "age": "6–10", "c": "#1874ac", "cov": 1, "cats": ["seckisi", "hayvan"], "d": "Mahallenin \"hep acelesi olan\" teyzesi Nazoşi, elektrikli pazar arabasıyla dolaşır ve kedilere bayılır. Evi zaten kedi doludur ama o bir kedi daha ister!", "l": "Sabır, komşuluk ve hayvan sevgisi; farklı insanları anlayışla karşılamak.", "why": "Mizahi dili ve renkli karakterleriyle okumayı eğlenceli kılar; yüksek sesle birlikte okumaya çok uygun."}, {"id": "BK007", "t": "Sihirli Hayvanlar Okulu: Kaybolan Kurabiyeler", "a": "Margit Auer", "il": "Nina Dulleck", "p": "Türkiye İş Bankası Kültür Yayınları", "y": "2024", "pg": 51, "w": 1239, "s": 32, "ul": "derin", "age": "", "c": "#c9772e", "cov": 1, "cats": ["seckisi", "hayvan", "macera", "ilk"], "d": "Sihirli Hayvanlar Evi'nde dedektif kutup ayısı yılbaşı için gizlice kurabiye pişirir. Kurabiyeler kaybolunca saksağan Pinki ile birlikte iz sürmeye başlar.", "l": "İpucu toplama ve tahmin yürütme; paylaşmak ve sürpriz yapmanın sevinci.", "why": "\"Kolay Okuyorum\" dizisinden: kısa bölümler ve bol resimle ilk dedektif hikâyesi için harika bir başlangıç."}, {"id": "BK008", "t": "Pelin'in Dili Masaya Nasıl Yapıştı?", "a": "Mustafa Kemal Yılmaz", "il": "Zeynep Özatalay", "p": "Tudem", "y": "2020", "pg": 45, "w": 396, "s": 20, "ul": "orta", "age": "", "c": "#d05b35", "cov": 1, "cats": ["ilk", "resimli"], "d": "Kahvaltı masasında yemek yerine oyun oynayan Pelin, döktüğü gül reçelini yalarken dili masaya \"zınk\" diye yapışır. Peki okul servisi gelince ne olacak?", "l": "Sofra düzeni ve sorumluluk; kafiyeli dille ses ve ritim farkındalığı.", "why": "Kafiyeli, komik ve kısa. Sesli okumayı ve tekerleme gibi tekrar etmeyi sevdirir."}, {"id": "BK009", "t": "Sihirli Fasulye / Mavi Çakal", "a": "Uyarlama", "il": "", "p": "Martı Çocuk", "y": "2022", "pg": 30, "w": 1416, "s": 32, "ul": "orta", "age": "", "c": "#3f8f4a", "cov": 1, "cats": ["macera"], "d": "İki klasik masal bir arada: Jack'in ineği verip aldığı fasulyenin gökyüzüne uzanan sırığa dönüştüğü \"Sihirli Fasulye\" ve kendini başka biri gibi gösteren \"Mavi Çakal\".", "l": "Masal dili ve olay sırası; dürüstlük ve kendin olmanın değeri.", "why": "Bilinen masalları kendi başına okumanın gururunu yaşatır; masalları karşılaştırarak konuşmaya uygundur."}, {"id": "BK010", "t": "Çizgi Roman Faresi", "a": "Gianni Rodari", "il": "Nicoletta Costa", "p": "Fom Kitap", "y": "2021", "pg": 22, "w": 448, "s": 35, "ul": "derin", "age": "", "c": "#c93a3a", "cov": 1, "cats": ["seckisi", "hayvan", "resimli", "egitici"], "d": "Gazete sayfalarında yaşamaktan sıkılan bir çizgi roman faresi gerçek dünyaya atlar. Ama yalnızca çizgi roman sesleriyle konuşur; diğer fareler ona \"Kim Bilir\" adını takar.", "l": "Farklılıkları anlamak, dil ve iletişim üzerine düşünmek; mecazları fark etmek.", "why": "Rodari'nin düşündüren hikâyesi kısa ama derin. Okuduktan sonra \"sence neden?\" diye konuşmak için birebir."}];
+const COLL=[['seckisi','Bookoom 2026 Seçkisi'],['doga','Doğa ve Bilim'],['hayvan','Hayvanlar ve Yaban Hayatı'],['macera','Macera ve Hayal Gücü'],['ilk','İlk Okurlar'],['resimli','Resimli Kitaplar'],['egitici','Eğitici Kitaplar'],['seviye','Seviyeye göre']];
+const LV=[['Tohum',0,14,'#8fae8b','5–6'],['Filiz',15,29,'#79b47f','6–7'],['Yaprak',30,44,'#4fa865','7–8'],['Dal',45,59,'#2e8b57','8–10'],['Ağaç',60,74,'#1f6e44','10–12'],['Orman',75,89,'#145232','12+'],['Gökyüzü',90,100,'#3a7bbf','13+']];
+const DEPTH={hafif:['Kolay takip edilir',33],orta:['Düşündürür',66],derin:['Derin, konuşmalık',100]};
+const KIDS=[{id:'misafir',n:'Misafir',g:2,lv:'',sc:null,wpm:70,lvl:'',rec:[],tests:[],note:''}];
+const FAMILIES=[];
+const START={1:'Filiz',2:'Yaprak',3:'Dal',4:'Dal',5:'Ağaç',6:'Ağaç',7:'Orman',8:'Orman'};
+const PARTS=[['Gerçek kelimeler','20 kelimeyi sesli okur','1 dk'],['Uydurma kelimeler','10 anlamsız kelimeyi okur (çözümleme)','1 dk'],['Kelime bilgisi','10 kelimenin anlamını anlatır','3 dk'],['Sesli okuma','Seviyesine uygun metni 1 dakika okur','1 dk'],['Anlama soruları','5 soruyu sesli cevaplar','3 dk']];
+const DAYS=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],GOAL=105,AVG_WPM=70;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gen=n=>{const v=[...n].reverse().find(c=>'aeıioöuü'.includes(c.toLocaleLowerCase('tr')))||'a';const back='aıou'.includes(v),round='oöuü'.includes(v);return n+"'"+'n'+(round?(back?'un':'ün'):(back?'ın':'in'))};
+const lvOf=s=>(LV.find(l=>s>=l[1]&&s<=l[2])||LV[0])[0];
+const lvRow=n=>LV.find(l=>l[0]===n);
+const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const sha=async s=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return ''}};
+const norm=s=>s.trim().toLocaleLowerCase('tr').replace(/[\s()-]/g,'').replace(/^\+?90/,'0');
+let st={};try{st=JSON.parse(localStorage.getItem('bookoom.shelf')||'{}')}catch(e){}
+let books=[];try{books=JSON.parse(localStorage.getItem('bookoom.catalog')||'null')}catch(e){}
+if(!Array.isArray(books)||!books.length)books=SEED.map(b=>({...b,cover:b.cov?`covers/${b.id}.jpg`:'',feat:b.id==='BK001'}));
+const saveCat=()=>{try{localStorage.setItem('bookoom.catalog',JSON.stringify(books))}catch(e){alertBox('Tarayıcı depolama alanı doldu; kapak görselini küçültmeyi deneyin.')}};
+const save=()=>{st.kid=kid;try{localStorage.setItem('bookoom.shelf',JSON.stringify(st))}catch(e){}};
+let kid='misafir',view='home',tab='shelf',fam=null,test={step:0},coll='seckisi',q='',aSel=null;
+try{document.documentElement.dataset.theme=localStorage.getItem('bookoom.theme')||'light'}catch(e){document.documentElement.dataset.theme='light'}
+const K=()=>KIDS.find(k=>k.id===kid);
+const my=()=>{const m=st[kid]||(st[kid]={});m.read=m.read||[];m.want=m.want||[];m.log=m.log||{};return m};
+const by=id=>books.find(b=>b.id===id);
+const ageOf=b=>b.age||lvRow(lvOf(b.s))[4];
+const mins=(b,w)=>Math.max(1,Math.round(b.w/w));
+const timeTxt=b=>{if(!b.w)return '—';if(fam&&view!=='home'||fam){const k=K(),m=mins(b,k.wpm);return `${k.n} için ≈ ${m}–${Math.round(m*1.25)} dk`}const m=mins(b,AVG_WPM);return `≈ ${m}–${Math.round(m*1.25)} dk`};
+function alertBox(msg){const d=document.createElement('div');d.className='card';d.style.cssText='position:fixed;bottom:16px;left:50%;translate:-50% 0;z-index:20;max-width:90vw';d.textContent=msg;document.body.append(d);setTimeout(()=>d.remove(),3500)}
+function drawn(b){const w=b.t.split(' '),L=[];let c='';for(const x of w){if((c+' '+x).trim().length>13){L.push(c.trim());c=x}else c+=' '+x}L.push(c.trim());
+ return `<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(b.t)}"><rect width="300" height="400" fill="${esc(b.c)}"/><circle cx="235" cy="80" r="46" fill="#fff" opacity=".2"/><circle cx="60" cy="330" r="90" fill="#000" opacity=".1"/><path d="M0 300 Q75 255 150 300 T300 300 V400H0Z" fill="#fff" opacity=".16"/>${L.slice(0,5).map((l,i)=>`<text x="28" y="${110+i*40}" fill="#fff" font-family="'Cormorant Garamond',Georgia,serif" font-weight="800" font-size="32">${esc(l)}</text>`).join('')}<text x="28" y="368" fill="#fff" opacity=".9" font-family="'DM Sans'" font-weight="700" font-size="16">${esc(b.a)}</text></svg>`}
+const cover=b=>b.cover?`<img src="${esc(b.cover)}" alt="${esc(b.t)} kapağı" loading="lazy">`:drawn(b);
+function spine(b){const m=fam?my():null;const h=200+Math.min(90,(b.pg||20)*1.6),wd=34+Math.min(26,(b.w||300)/60);
+ return `<button class="spine" data-id="${esc(b.id)}" style="--c:${esc(b.c)};height:${h}px;width:${wd}px" aria-label="${esc(b.t)}, ${esc(b.a)}"><span>${esc(b.t)}</span>${m&&m.read.includes(b.id)?'<b class="tick">✓</b>':m&&m.want.includes(b.id)?'<b class="tick">★</b>':''}</button>`}
+function shelf(title,list,o={}){
+ if(!list.length)return `<section class="case"><span class="plaque">${esc(title)}</span><div class="row short center"><span class="empty">${esc(o.empty||'Bu raf yakında dolacak.')}</span></div><div class="board"></div></section>`;
+ let inner;
+ if(o.feature){const fi=Math.max(0,list.findIndex(x=>x.cover));const f=list[fi],rest=list.filter((_,i)=>i!==fi),L=rest.filter((_,i)=>i%2===0),R=rest.filter((_,i)=>i%2===1);
+  inner=L.reverse().map(spine).join('')+`<button class="face" data-id="${esc(f.id)}" aria-label="Öne çıkan: ${esc(f.t)}">${cover(f)}<em>${esc(o.badge||'Öne çıkan')}</em></button>`+R.map(spine).join('')}
+ else inner=list.map(spine).join('');
+ return `<section class="case">${o.feature?'<div class="lamp"></div>':''}<span class="plaque">${esc(title)}</span><div class="row center${o.feature?' big':''}">${inner}</div><div class="board"></div></section>`}
+const inColl=c=>books.filter(b=>(b.cats||[]).includes(c));
+const inLv=n=>books.filter(b=>lvOf(b.s)===n).sort((a,b)=>a.s-b.s);
+const match=b=>{const s=q.toLocaleLowerCase('tr');return !s||[b.t,b.a,b.il,b.p].join(' ').toLocaleLowerCase('tr').includes(s)};
+const SF={q:'',age:'',lv:''};let sh='all',onId=null,slist=[],touch=false;
+const SHELVES=COLL.filter(c=>c[0]!=='seviye');
+const wantL=()=>fam?my().want:(st.guest=st.guest||[]);
+const sfilt=()=>SF.q||SF.age||SF.lv;
+const featB=()=>books.find(b=>b.feat)||books.find(b=>b.cover)||books[0];
+const ageBand=b=>{const a=String(ageOf(b)).split(/[–-]/).map(Number);return [a[0]||0,a[1]||a[0]||99]};
+const DIFF={hafif:1,orta:2,derin:3};
+const diffN=b=>{const l=lvRow(lvOf(b.s));return Math.min(3,1+Math.floor((b.s-l[1])/5))};
+const diffTxt=b=>['','seviyenin başı · kolay','seviyenin ortası','seviyenin sonu · zor'][diffN(b)];
+function smatch(b){const s=SF.q.toLocaleLowerCase('tr');if(s&&![b.t,b.a,b.il,b.p,b.d,b.l,(b.cats||[]).map(c=>(COLL.find(x=>x[0]===c)||[])[1]).join(' ')].join(' ').toLocaleLowerCase('tr').includes(s))return false;
+ if(SF.age){const [a,z]=SF.age.split('-').map(Number),[b1,b2]=ageBand(b);if(b2<a||b1>z)return false}
+ if(SF.lv&&lvOf(b.s)!==SF.lv)return false;return true}
+const scur=()=>sfilt()?books.filter(smatch):sh==='all'?books.slice():books.filter(b=>lvOf(b.s)===sh).sort((a,b)=>a.s-b.s);
+const sdims=b=>{const p=+b.pg||25;return {h:Math.round(205+Math.min(85,p*1.6)),w:Math.round(28+Math.min(30,p*0.55))}};
+function sbk(b,lean){const {h,w}=sdims(b),m=fam?my():null;
+ return `<button class="sbk${lean?' lean':''}" data-sid="${esc(b.id)}" style="--c:${esc(b.c)};--h:${h}px;--w:${w}px" aria-label="${esc(b.t)}, ${esc(b.a)}${b.id===featB().id?' (Günün önerisi)':''}"><span class="ssp"><span>${esc(b.t)}</span>${m&&m.read.includes(b.id)?'<b>✓</b>':wantL().includes(b.id)?'<b>★</b>':''}</span><span class="scv">${cover(b)}<span class="sstrip">Bu kitabı aç</span></span>${view==='home'&&b.id===featB().id?'<span class="sseal" aria-hidden="true">Günün<br>önerisi</span>':''}</button>`}
+function sfill(i){const cs=['#6b3b2a','#2c4b5a','#5a5230','#3a4f38','#4a3552'];return `<span class="sbk sfill" aria-hidden="true" style="--c:${cs[i%5]};--h:${215+(i*37)%70}px;--w:${28+(i*13)%20}px"><span class="ssp"><span></span></span></span>`}
+function shelfHTML(){slist=scur();const f=featB();
+ if(!slist.length)return `<div class="spw"><div class="srx"><div class="srow">${Array.from({length:16},(_,i)=>sfill(i)).join('')}</div></div><div class="splank"></div></div><p style="text-align:center;color:#d9cba8">${sfilt()?"Aramaya uyan kitap yok. Başka bir kelime deneyin ya da Temizle'ye basın.":'Bu seviyede henüz kitabımız yok. Yeni kitaplar eklendikçe bu raf dolacak.'}</p>`;
+ let L=slist.slice();const fi=L.findIndex(b=>b.id===f.id);if(fi>=0&&L.length<=22){L.splice(fi,1);L.splice(Math.floor(L.length/2),0,f)}
+ const per=L.length>22?Math.ceil(L.length/Math.ceil(L.length/20)):L.length,rows=[];for(let i=0;i<L.length;i+=per)rows.push(L.slice(i,i+per));
+ return rows.map((r,ri)=>{const pad=Math.max(0,16-r.length),pl=Math.floor(pad/2),pr=pad-pl,fx=r.findIndex(b=>b.id===f.id);
+  return `<div class="spw"><div class="srx"><div class="srow">${Array.from({length:pl},(_,i)=>sfill(i+ri*7)).join('')}${r.map((b,i)=>sbk(b,fx>=0&&i===fx+1)).join('')}${Array.from({length:pr},(_,i)=>sfill(i+5+ri*7)).join('')}</div></div><div class="splank"></div></div>`}).join('')}
+const sdef=()=>{const f=featB();return slist.some(b=>b.id===f.id)?f.id:slist[0]?.id};
+function sopen(id,centre){if(!id)return;onId=id;document.querySelectorAll('.sbk[data-sid]').forEach(b=>b.classList.toggle('on',b.dataset.sid===id));
+ if(centre){const el=document.querySelector(`.sbk[data-sid="${CSS.escape(id)}"]`),sc=el?.closest('.srx');if(el&&sc&&sc.scrollWidth>sc.clientWidth)requestAnimationFrame(()=>{sc.scrollLeft=el.offsetLeft-(sc.clientWidth-210)/2})}}
+function slabel(){if(sfilt())return 'Arama sonuçları';if(sh==='all')return 'Tüm Bookoom kitapları';const l=lvRow(sh);return `${l[0]} · Bookoom puanı ${l[1]}–${l[2]}`}
+function scount(){return sfilt()?`<b>${slist.length}</b> kitap aramanıza uyuyor.`:sh==='all'?`Kütüphanede <b>${books.length}</b> kitap var.`:`${esc(sh)} rafında <b>${slist.length}</b> kitap var.`}
+function refreshShelf(){const c=$('scase');if(!c)return;c.innerHTML=shelfHTML();$('slab').textContent=slabel();$('scount').innerHTML=scount();document.querySelectorAll('.splate').forEach(p=>p.setAttribute('aria-pressed',!sfilt()&&p.dataset.sh===sh));sopen(sdef(),true)}
+function wantSec(){const l=wantL().map(by).filter(Boolean);return l.length?`<div class="wlist">${l.map(b=>`<button data-view="${esc(b.id)}">${cover(b)}${esc(b.t)}</button>`).join('')}</div>`:'<p class="empty">Henüz boş. Bir kitabı açıp "Okumak istiyorum"a dokunun.</p>'}
+function renderLD(){const e=$('ld');if(e)e.textContent=JSON.stringify({"@context":"https://schema.org","@type":"ItemList","name":"Bookoom kitaplığı","itemListElement":books.map((b,i)=>({"@type":"ListItem","position":i+1,"item":{"@type":"Book","name":b.t,"author":{"@type":"Person","name":b.a},"publisher":b.p||undefined,"numberOfPages":b.pg||undefined,"inLanguage":"tr","typicalAgeRange":String(ageOf(b)).replace('–','-'),"description":b.d||undefined}}))})}
+function filtersHTML(){const g=(k,lab,opts)=>`<div class="fg"><span>${lab}</span><div class="chips">${opts.map(([v,n])=>`<button type="button" data-sf="${k}" data-v="${esc(v)}" aria-pressed="${SF[k]===v}">${esc(n)}</button>`).join('')}</div></div>`;
+ return g('age','YAŞ',[['','Tümü'],['6-8','6–8'],['8-10','8–10'],['10-12','10–12'],['12-14','12–14']])+g('lv','OKUMA SEVİYESİ',[['','Tümü'],...LV.map(l=>[l[0],l[0]])])}
+function gridHTML(){const l=slist.length||sfilt()?slist:books;return l.length?l.map(b=>`<article class="cbk"><button class="cv" data-view="${esc(b.id)}" aria-label="Ayrıntılar: ${esc(b.t)}">${cover(b)}</button><div class="bd"><h3>${esc(b.t)}</h3><div class="ctags"><span class="ctag">${esc(ageOf(b))} yaş</span><span class="ctag">${esc(timeTxt(b).replace(/^.* için /,''))}</span><span class="ctag" style="color:var(--gold)">${lvOf(b.s)} · ${b.s}</span></div><p>${esc(b.d||'')}</p><button class="btn ghost" data-view="${esc(b.id)}">Ayrıntılar</button></div></article>`).join(''):'<p class="empty">Bu aramaya uyan kitap yok.</p>'}
+function refreshFilters(){if($('sq'))$('sq').value=SF.q;if($('sage'))$('sage').value=SF.age;if($('slv'))$('slv').value=SF.lv}
+function home(){
+ return `<section class="scene" aria-label="Bookoom rafı"><div class="wall"></div><div class="bsh" aria-hidden="true">${[34].map(top=>`<div style="top:${top}%">${Array.from({length:90},(_,i)=>`<i style="height:${50+((i*41+top)%48)}%;background:${['#7a3b2e','#2e5a6b','#6b5a2e','#3f5a3a','#5a3a5e','#8a6a3a','#2d4a73'][(i+top)%7]}"></i>`).join('')}</div>`).join('')}</div><div class="lampg l"></div><div class="lampg r"></div>
+ <div class="shero"><div class="ew">Çocuk edisyonu</div><h1>Bookoom rafları, <em>tek sayfada</em></h1><p>6–14 yaş için seviyesine göre seçilmiş basılı kitaplar. Rafta gezin, bir kitabı açın, ailecek okuma listenizi kurun.</p><span class="slab" id="slab">${esc(slabel())}</span></div>
+ <div class="scase" id="scase">${shelfHTML()}</div>
+ <div class="splates" role="group" aria-label="Bookoom seviyeleri">${LV.map(([n,a,z])=>`<button class="splate" data-sh="${n}" aria-pressed="${!sfilt()&&n===sh}" title="Bookoom puanı ${a}–${z}">${n} <small style="font:700 11px 'DM Sans';opacity:.75">${a}–${z}</small></button>`).join('')}</div></section>
+ <div class="shelfnav"><button class="btn ghost" data-step-sh="-1">← Önceki raf</button><p class="hint">Kitabın üzerine gel, tıklayınca ayrıntılar açılır.</p><button class="btn ghost" data-step-sh="1">Sonraki raf →</button></div>
+ <form class="sfbar" id="cats" role="search" aria-label="Kitap ara ve filtrele"><label>Ara<input id="sq" type="search" value="${esc(SF.q)}" placeholder="Kitap adı, yazar veya konu"></label>
+ <label>Yaş<select id="sage">${[['','Tüm yaşlar'],['6-8','6–8 yaş'],['8-10','8–10 yaş'],['10-12','10–12 yaş'],['12-14','12–14 yaş']].map(([v,n])=>`<option value="${v}"${SF.age===v?' selected':''}>${n}</option>`).join('')}</select></label>
+ <label>Okuma seviyesi<select id="slv"><option value="">Tüm seviyeler</option>${LV.map(l=>`<option value="${l[0]}"${SF.lv===l[0]?' selected':''}>${l[0]} (${l[1]}–${l[2]})</option>`).join('')}</select></label>
+ <button class="btn ghost" type="button" id="sclear">Temizle</button><p class="scount" id="scount" aria-live="polite">${scount()}</p></form>
+
+
+
+ <section class="sec" id="about"><h2>Bookoom nedir?</h2><p>Her çocuğun okuma seviyesine uygun kitabı bulan, uzman onaylı bir okuma asistanı.</p>
+ <div class="about"><div class="card"><h3>Seviyesini bul</h3><p>10 dakikalık sesli okuma testiyle çocuğun Bookoom seviyesi belirlenir (Tohum'dan Gökyüzü'ne).</p></div>
+ <div class="card"><h3>Doğru kitap</h3><p>Her kitap okunabilirlik ve anlama yüküyle puanlanır; çocuk ne çok kolay ne çok zor kitaplarla buluşur.</p></div>
+ <div class="card"><h3>Keyifle oku</h3><p>Okuma süresi, kitap rafları ve haftalık notlarla okuma bir alışkanlığa dönüşür.</p></div></div>
+ <p style="margin-top:12px"><button class="btn gold" id="cta">Çocuğumun seviyesini öğren</button></p></section>`}
+function kshelf(title,list,o={}){const pad=Math.max(0,14-list.length),pl=Math.floor(pad/2),pr=pad-pl;let L=list.slice();
+ if(o.feature&&L.length>2){const f=L.shift();L.splice(Math.floor(L.length/2),0,f)}
+ const def=list[0]?.id||'';
+ return `<section class="kshelf"><span class="kplate">${esc(title)}</span><div class="srx"><div class="srow" data-def="${esc(def)}">${Array.from({length:pl},(_,i)=>sfill(i+title.length)).join('')}${L.map(b=>sbk(b,false)).join('')}${Array.from({length:pr},(_,i)=>sfill(i+5+title.length)).join('')}</div></div><div class="splank"></div>${list.length?'':`<p class="kempty">${esc(o.empty||'Bu raf yakında dolacak.')}</p>`}</section>`}
+function kopen(row,id){if(!row)return;row.querySelectorAll('.sbk[data-sid]').forEach(b=>b.classList.toggle('on',b.dataset.sid===id))}
+function kidShelves(){
+ const k=K(),m=my(),i=LV.findIndex(l=>l[0]===k.lv);let h='';
+ h+=kshelf('Bookoom önerisi',k.rec.map(by).filter(Boolean),{feature:true,badge:'Sana göre'});
+ h+=kshelf('Okumak istediklerim',m.want.map(by).filter(Boolean),{empty:'Henüz yok. Bir kitabı açıp "Okumak istiyorum"a dokun.'});
+ h+=kshelf('Okuduklarım',m.read.map(by).filter(Boolean),{empty:'Bitirdiğin kitaplar burada birikecek.'});
+ for(const [j,t] of [[i,'Benim seviyem: '],[i-1,'Biraz daha kolay: '],[i+1,'Meydan okuma: ']]){if(!LV[j])continue;const n=LV[j][0];h+=kshelf(t+n,inLv(n),{empty:`Henüz ${n} seviyesinde kitabımız yok. Yeni kitaplar eklendikçe bu raf dolacak.`})}
+ return h}
+function week(){const m=my(),now=new Date(),dow=(now.getDay()+6)%7,mon=new Date(now);mon.setDate(now.getDate()-dow);return DAYS.map((d,i)=>{const x=new Date(mon);x.setDate(mon.getDate()+i);return [d,m.log[dkey(x)]||0,i===dow]})}
+function streak(){const m=my();let n=0;const d=new Date();if(!m.log[dkey(d)])d.setDate(d.getDate()-1);while(m.log[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function dash(){
+ const k=K(),m=my(),w=week(),tot=w.reduce((a,x)=>a+x[1],0),mx=Math.max(30,...w.map(x=>x[1])),i=LV.findIndex(l=>l[0]===k.lv),today=w.find(x=>x[2])[1];
+ const pct=k.sc!=null?((k.sc-LV[i][1])/(LV[i][2]-LV[i][1]+1)*100):50;
+ return `<div class="dash">
+ <section class="card c-hero"><div class="badge" style="--p:${pct}%"><div><b>${k.sc??esc(k.lv)}</b><span>${k.sc!=null?esc(k.lv):'seviye'}</span></div></div>
+ <div><h3 style="font:700 20px 'Cormorant Garamond';margin:0">Okur Profili haritası</h3><div class="map">${LV.map((l,j)=>`<div class="${j===i?'on':''}" style="background:${l[3]};flex:${j==6?11:15}">${l[0]}</div>`).join('')}${k.sc!=null?`<span class="pin" style="left:calc(${k.sc}% - 2px)"></span>`:''}</div>
+ <p class="small">${k.g}. sınıf · Okuma seviyesi ${esc(k.lvl)} · Okuma hızı ${k.wpm} kelime/dk · Son test ${k.tests.at(-1)[0]}.2026</p></div></section>
+ <div class="stats"><section class="card stat"><b>${tot}</b><span>dakika bu hafta (hedef ${GOAL})</span><div class="goal"><i style="width:${Math.min(100,tot/GOAL*100)}%"></i></div></section>
+ <section class="card stat"><b>${streak()}</b><span>günlük okuma serisi</span></section><section class="card stat"><b>${m.read.length}</b><span>okuduğu kitap</span></section><section class="card stat"><b>${m.want.length}</b><span>okumak istediği kitap</span></section></div>
+ <section class="card c-week"><h3>Bu haftanın okuması</h3><div class="bars">${w.map(([d,v,t])=>`<div>${v?`<em>${v}</em>`:''}<i class="${v?'':'zero'}" style="height:${v/mx*120}px"></i><span style="${t?'color:var(--gold);font-weight:800':''}">${d}</span></div>`).join('')}</div></section>
+ <section class="card c-log"><h3>Bugün ne kadar okudun?</h3><p class="small">Bugün: ${today} dakika.</p><div class="mins">${[10,15,20,30].map(v=>`<button data-min="${v}">+${v} dk</button>`).join('')}</div>${today?'<button class="btn ghost" data-min="0">Bugünü sıfırla</button>':''}</section>
+ <section class="card c-jour"><h3>Seviye yolculuğu</h3><ol class="steps">${k.tests.map(([d,f,r,s])=>`<li><span class="dot" style="background:${lvRow(f)[3]}">${f[0]}</span><div><b>${esc(s)}</b><p class="small">${d}.2026 · ${f} formu · ${esc(r)}</p></div></li>`).join('')}</ol></section>
+ <section class="card c-note"><h3>Bookoom notu</h3><p class="note">${esc(k.note)}</p><button class="btn gold" data-tab="shelf">Kitaplığıma git</button></section></div>`}
+function loginView(){return `<div class="card form"><h2 style="font:700 26px 'Cormorant Garamond';margin:0 0 6px">Aile girişi</h2><p class="small">Şifre yok. Kayıtlı e-posta adresinizi veya telefon numaranızı yazın. Kayıtlı değilseniz sizi okuma seviyesi testine yönlendiririz.</p>
+ <form id="lf"><label for="lid">E-posta veya telefon</label><input id="lid" autocomplete="email" placeholder="ornek@mail.com veya 05xx xxx xx xx" required><p class="err" id="lerr"></p><button class="btn gold" style="width:100%">Devam</button></form>
+ </div>`}
+function famView(){return `<div class="pagehead"><h1><em>Çocuklarım</em></h1><p>Bir çocuk seçin; kişisel kitaplığı ve okuma panosu açılır.</p></div><div class="kidcards">${fam.kids.map(id=>{const k=KIDS.find(x=>x.id===id);return `<button class="card kidcard" data-kid="${id}"><span class="av">${esc(k.n[0])}</span><b style="font:700 24px 'Cormorant Garamond'">${esc(k.n)}</b><span class="small">${k.g}. sınıf · ${esc(k.lvl)}</span><span class="small">Son test ${k.tests.at(-1)[0]}.2026</span></button>`}).join('')}
+ <button class="card kidcard" data-newkid="1"><span class="av" style="background:#ffffff18;color:var(--gold)">+</span><b style="font:700 22px 'Cormorant Garamond'">Çocuk ekle</b><span class="small">Okuma seviyesi testiyle başlayın</span></button></div>`}
+function testView(){const s=test.step,P=`<div class="prog">${[0,1,2,3].map(i=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>`;
+ const head=`<div class="pagehead" style="text-align:center"><h1>Okuma seviyesi <em>testi</em></h1><p>Yaklaşık 10 dakika · çocuk tek başına yapar · ücretsiz</p></div>`;
+ if(s===0)return head+`<div class="card form">${P}<h2 style="font:700 24px 'Cormorant Garamond';margin:0">Hoş geldiniz!</h2><p>Çocuğunuzun okuma seviyesini bulmak için kısa bir test yapalım.</p>
+ <form id="tf1"><label for="pid">E-posta veya telefon</label><input id="pid" value="${esc(test.id||'')}" required><label for="kn">Çocuğun adı</label><input id="kn" value="${esc(test.name||'')}" required>
+ <label for="kg">Sınıfı</label><select id="kg">${[1,2,3,4,5,6,7,8].map(g=>`<option value="${g}"${+test.grade===g?' selected':''}>${g}. sınıf</option>`).join('')}</select><button class="btn gold" style="width:100%;margin-top:18px">Devam</button></form></div>`;
+ if(s===1)return head+`<div class="card form">${P}<h2 style="font:700 24px 'Cormorant Garamond';margin:0">${esc(test.name)} için test planı</h2><p>${test.grade}. sınıf için başlangıç formu: <b style="color:var(--gold)">${START[test.grade]}</b>. Sonuca göre gerekirse bir üst veya alt formu da öneririz (sınır kuralı).</p>
+ <ol class="tsteps">${PARTS.map(p=>`<li><div><b>${p[0]}</b><span class="small">${p[1]}</span></div><span class="small">${p[2]}</span></li>`).join('')}</ol><button class="btn gold" style="width:100%" data-step="2">Hazırız</button><button class="btn ghost" style="width:100%;margin-top:8px" data-step="0">Geri</button></div>`;
+ if(s===2)return head+`<div class="card form">${P}<h2 style="font:700 24px 'Cormorant Garamond';margin:0">Başlamadan önce</h2><ul><li>Sessiz bir oda seçin, telefonu çocuğun önüne koyun.</li><li>Mikrofon izni isteyecek; "İzin ver"e dokunun.</li><li>Soruları uygulama sesli okur. Çocuk "Başla"ya basar, okur, "Bitirdim"e basar.</li><li>Yardım etmeyin; yanlışlar da önemli bilgi verir.</li></ul>
+ <a class="btn gold" style="width:100%" href="https://saraprogram.github.io/Bookoom/" target="_blank" rel="noopener">Testi Bookoom uygulamasında başlat</a><p class="small" style="margin-top:8px">Test, ses kaydı için Bookoom uygulamasında açılır.</p><button class="btn ghost" style="width:100%;margin-top:8px" data-step="3">Testi bitirdik</button></div>`;
+ return head+`<div class="card form">${P}<h2 style="font:700 24px 'Cormorant Garamond';margin:0">Teşekkürler!</h2><p>${esc(gen(test.name||'Çocuğunuz'))} kayıtları bize ulaştı. Bookoom uzmanı raporu hazırlayınca size bildirim gelecek. Rapordan sonra kişisel kitaplık ve okuma panosu açılır.</p><button class="btn gold" data-go="home" style="width:100%">Bookoom kitaplığına dön</button></div>`}
+function adminView(){
+ const b=by(aSel)||null;const f=b||{id:'',t:'',a:'',il:'',p:'',y:'',pg:'',w:'',s:30,ul:'orta',age:'',c:'#2f6fa3',cats:[],d:'',l:'',why:'',cover:'',amz:''};
+ return `<div class="pagehead"><h1>Yönetim <em>paneli</em></h1><p>Kitap ekleyin, düzenleyin, silin; kapak yükleyin, sırt rengini ve rafları seçin, öne çıkan kitabı belirleyin.</p><p class="proto"><b>Örnek sürüm (prototip).</b> Değişiklikler yalnızca bu tarayıcıda saklanır, başka kimse görmez. Kalıcı bir kopya için "Dışa aktar"ı kullanın.</p></div>
+ <div class="adm"><div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn gold" id="anew">+ Yeni kitap</button><button class="btn ghost" id="acopy">Dışa aktar</button><label class="btn ghost" style="position:relative">İçe aktar<input type="file" id="aimp" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label><button class="btn ghost" id="areset">Başlangıca dön</button></div>
+ <div class="alist">${books.map(x=>`<button data-aid="${esc(x.id)}" aria-current="${x.id===aSel}">${x.cover?`<img src="${esc(x.cover)}" alt="">`:`<span class="sw" style="background:${esc(x.c)}"></span>`}<span><b>${esc(x.t)}</b><br><span class="small">${esc(x.id)} · ${lvOf(x.s)} ${x.s}${x.feat?' · ★ öne çıkan':''}</span></span></button>`).join('')}</div></div>
+ <form class="card" id="af"><h3>${b?'Kitabı düzenle':'Yeni kitap'}</h3>
+ <div class="g2"><div><label for="f_id">Kitap kodu</label><input id="f_id" value="${esc(f.id)}" ${b?'readonly':''} placeholder="BK011" required></div><div><label for="f_c">Sırt rengi</label><input id="f_c" type="color" value="${esc(f.c)}"></div></div>
+ <label for="f_t">Kitap adı</label><input id="f_t" value="${esc(f.t)}" required>
+ <div class="g2"><div><label for="f_a">Yazar</label><input id="f_a" value="${esc(f.a)}"></div><div><label for="f_il">Resimleyen</label><input id="f_il" value="${esc(f.il)}"></div></div>
+ <div class="g3"><div><label for="f_p">Yayınevi</label><input id="f_p" value="${esc(f.p)}"></div><div><label for="f_pg">Sayfa</label><input id="f_pg" type="number" value="${esc(f.pg)}"></div><div><label for="f_w">Kelime</label><input id="f_w" type="number" value="${esc(f.w)}"></div></div>
+ <div class="g3"><div><label for="f_s">Bookoom puanı</label><input id="f_s" type="number" min="0" max="100" value="${esc(f.s)}"></div><div><label for="f_ul">Anlama yükü</label><select id="f_ul">${['hafif','orta','derin'].map(v=>`<option${v===f.ul?' selected':''}>${v}</option>`).join('')}</select></div><div><label for="f_age">Yaş (boşsa seviyeden)</label><input id="f_age" value="${esc(f.age)}" placeholder="6–10"></div></div>
+ <label>Koleksiyonlar</label><div class="cats">${COLL.filter(c=>c[0]!=='seviye').map(([id,n])=>`<label><input type="checkbox" name="cat" value="${id}"${(f.cats||[]).includes(id)?' checked':''}>${n}</label>`).join('')}</div>
+ <label for="f_d">Kısa tanıtım</label><textarea id="f_d" rows="3">${esc(f.d)}</textarea>
+ <label for="f_l">Çocuk ne öğrenir?</label><textarea id="f_l" rows="2">${esc(f.l)}</textarea>
+ <label for="f_why">Neden öneriyoruz?</label><textarea id="f_why" rows="2">${esc(f.why)}</textarea>
+ <label for="f_amz">Amazon bağlantısı (boşsa arama)</label><input id="f_amz" value="${esc(f.amz||'')}" placeholder="https://www.amazon.com.tr/…">
+ <label for="f_cov">Kapak görseli</label><input id="f_cov" type="file" accept="image/*"><p class="small">${f.cover?'Mevcut kapak korunur; yeni görsel seçerseniz değişir.':'Görsel yoksa kitap adıyla çizilmiş bir kapak gösterilir.'}</p>
+ <label style="display:flex;gap:8px;align-items:center;font-weight:700;margin-top:12px"><input type="checkbox" id="f_feat" style="width:auto;min-height:0"${f.feat?' checked':''}> Rafta varsayılan olarak açık duran öne çıkan kitap</label>
+ <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn gold">Kaydet</button>${b?'<button type="button" class="btn ghost" id="adel" style="color:#ff8a80">Kitabı sil</button>':''}${b?'<button type="button" class="btn ghost" data-view="'+esc(b.id)+'">Önizle</button>':''}</div><div id="aconf"></div></form></div>
+ <div class="card" id="expbox" hidden style="margin-top:18px"><p style="margin-top:0">Bu metni kopyalayıp .json dosyası olarak kaydedin. "İçe aktar" ile geri yükleyebilirsiniz.</p><textarea id="exptxt" rows="8" readonly></textarea><p><button class="btn gold" type="button" id="expcopy">Panoya kopyala</button></p></div>`}
+function appKids(){try{return (JSON.parse(localStorage.getItem('bookoom.v2')||'{}').kids)||[]}catch(e){return []}}
+function render(){
+ const k=K(),logged=!!fam,ak=appKids();
+ $('av').textContent=k.n[0];$('mename').textContent=k.n;$('melv').textContent=k.lvl;
+ if(view!=='home'&&view!=='admin')view='home';$('login').hidden=ak.length>0;$('fam').hidden=!ak.length;$('fam').textContent=ak.length?'Çocuklarım ('+ak.length+')':'Çocuklarım';$('me').hidden=true;
+ document.querySelectorAll('.links button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===(view==='admin'?'admin':view==='home'?'home':'')));
+ document.body.dataset.view=view;
+ let h='';
+ if(view==='home')h=home();
+ else if(view==='login')h=loginView();
+ else if(view==='family')h=famView();
+ else if(view==='test')h=testView();
+ else if(view==='admin')h=adminView();
+ else h=`<div class="pagehead"><h1>${esc(gen(k.n))} <em>${tab==='dash'?'okuma panosu':'kitaplığı'}</em></h1><p>${tab==='dash'?'Seviye, haftalık okuma ve Bookoom notları bir arada.':`Okuma seviyesi ${esc(k.lvl)} · okuma süreleri ${esc(k.n)}'nın hızına (${k.wpm} kelime/dk) göre hesaplanır.`}</p>
+  <div class="tabs" role="tablist"><button role="tab" data-tab="shelf" aria-selected="${tab==='shelf'}">Kitaplığım</button><button role="tab" data-tab="dash" aria-selected="${tab==='dash'}">Okuma panom</button></div></div>`+(tab==='dash'?dash():kidShelves());
+ $('main').innerHTML=h;
+ if(view==='home'){renderLD();sopen(sdef(),true)}
+ if(view==='kid')document.querySelectorAll('.kshelf .srow').forEach(r=>kopen(r,r.dataset.def));
+ const fl=$('flist');if(fl)fl.innerHTML=books.slice().sort((a,b)=>a.t.localeCompare(b.t,'tr')).map(b=>`<li><button data-view="${esc(b.id)}">${esc(b.t)}</button><span>${esc(b.a)} · ${esc(ageOf(b))} yaş · ${lvOf(b.s)} ${b.s}</span></li>`).join('');
+ requestAnimationFrame(()=>document.querySelectorAll('.row.big').forEach(r=>{const f=r.querySelector('.face');if(f&&r.scrollWidth>r.clientWidth)r.scrollLeft=f.offsetLeft-(r.clientWidth-f.offsetWidth)/2}));
+}
+function open(id){
+ const b=by(id);if(!b)return;const l=lvOf(b.s),d=DEPTH[b.ul]||DEPTH.orta,qq=encodeURIComponent(b.t.split(/[:/]/)[0].trim()),m=fam?my():null;
+ const W=m&&m.want.includes(id),R=m&&m.read.includes(id);
+ $('open').innerHTML=`<button class="ico x" id="cl" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <div class="ocov">${cover(b)}</div><div class="info"><h3>${esc(b.t)}</h3><p class="by">${esc(b.a)}${b.il&&b.il!==b.a?' · Resimleyen: '+esc(b.il):''}</p>
+ <div class="facts"><div><b>${l} · ${b.s}</b><span>Okuma seviyesi</span></div><div><b>${esc(timeTxt(b))}</b><span>Tahmini okuma süresi</span></div><div><b>${esc(b.pg||'—')}</b><span>Sayfa</span></div><div><b>${esc(b.p||'—')}</b><span>Yayınevi</span></div></div>
+ <div><p class="dline"><b>Okuma zorluğu</b><span class="ddots" aria-label="3 üzerinden ${diffN(b)}">${[1,2,3].map(n=>`<i class="${n<=diffN(b)?'on':''}"></i>`).join('')}</span><span class="small">${l} ${b.s}: ${diffTxt(b)}</span></p><p class="dline"><b>Anlama yükü</b> ${d[0]}</p><div class="ulscale" role="img" aria-label="Anlama yükü: ${esc(b.ul||'orta')}">${[['hafif','Hafif','Kolay takip edilir'],['orta','Orta','Düşündürür'],['derin','Derin','Konuşmalık']].map(([k,n,x])=>`<span class="${k}${(b.ul||'orta')===k?' cur':''}"><b>${n}</b><small>${x}</small></span>`).join('')}</div>
+</div>
+ ${b.d?`<div class="blk"><h4>Kısa tanıtım</h4><p>${esc(b.d)}</p></div>`:''}${b.l?`<div class="blk"><h4>Çocuk ne öğrenir?</h4><p>${esc(b.l)}</p></div>`:''}${b.why?`<div class="blk"><h4>Neden öneriyoruz?</h4><p>${esc(b.why)}</p></div>`:''}
+ ${!m?`<div class="acts"><button class="btn gold${wantL().includes(id)?' done':''}" data-act="gwant" data-id="${esc(id)}">${wantL().includes(id)?'★ İstek listemde':'+ Okumak istiyorum'}</button></div>`:''}${m?`<div class="acts"><button class="btn gold${W?' done':''}" data-act="want" data-id="${esc(id)}">${W?'★ Okumak istiyorum':'Okumak istiyorum'}</button><button class="btn gold${R?' done':''}" data-act="read" data-id="${esc(id)}">${R?'✓ Okudum':'Okudum'}</button></div>`:''}
+ <a class="btn amz" href="${esc(b.amz||'https://www.amazon.com.tr/s?k='+qq)}" target="_blank" rel="noopener">Bu kitabı Amazon'da bul</a>
+ <p class="small">Diğer: <a href="https://www.kitapyurdu.com/index.php?route=product/search&filter_name=${qq}" target="_blank" rel="noopener">Kitapyurdu</a> · <a href="https://www.dr.com.tr/search?q=${qq}" target="_blank" rel="noopener">D&amp;R</a></p></div>`;
+ $('dlg').classList.add('on');$('dlg').scrollTop=0;$('cl').focus({preventScroll:true});
+}
+const close=()=>$('dlg').classList.remove('on');
+const go=v=>{
+ if(v==='about'||v==='cats'||v==='want'){if(view!=='home'){view='home';render()}setTimeout(()=>$(v)?.scrollIntoView({behavior:'smooth',block:'start'}),30);return}
+ if(v==='search'){$('sb').hidden=!$('sb').hidden;if(!$('sb').hidden){if(view!=='home'){view='home';render()}$('q').focus();setTimeout(()=>$('cats')?.scrollIntoView({behavior:'smooth'}),30)}return}
+ view=v;render();scrollTo(0,0)};
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+ if(e.target.closest('#cta')){location.href='reading/';return}
+ const wb=e.target.closest('[data-want]');if(wb&&!e.target.closest('#dlg')){const L=wantL(),id=wb.dataset.want,i=L.indexOf(id);if(i>=0)L.splice(i,1);else L.push(id);save();const y=scrollY;render();scrollTo(0,y);return}
+ const sb=e.target.closest('.sbk[data-sid]');if(sb){if(sb.closest('.kshelf')){if(touch&&!sb.classList.contains('on')){kopen(sb.closest('.srow'),sb.dataset.sid);touch=false;return}touch=false;open(sb.dataset.sid);return}if(touch&&sb.dataset.sid!==onId){sopen(sb.dataset.sid);touch=false;return}touch=false;open(sb.dataset.sid);return}
+ const ss=e.target.closest('[data-step-sh]');if(ss){const ids=['all',...LV.map(l=>l[0])];let k=ids.indexOf(sfilt()?'':sh);k=(k<0?0:k+ +ss.dataset.stepSh+ids.length)%ids.length;sh=ids[k];SF.q=SF.age='';SF.lv='';refreshFilters();refreshShelf();$('scase').scrollIntoView({behavior:'smooth',block:'center'});return}
+ const pl=e.target.closest('.splate');if(pl){sh=(!sfilt()&&sh===pl.dataset.sh)?'all':pl.dataset.sh;SF.q=SF.age='';SF.lv='';refreshFilters();refreshShelf();return}
+ const sfb=e.target.closest('[data-sf]');if(sfb){SF[sfb.dataset.sf]=sfb.dataset.v;refreshFilters();refreshShelf();return}
+ if(e.target.closest('#sclear')){$('sq').value='';SF.q=SF.age='';SF.lv='';refreshFilters();refreshShelf();return}
+ const sp=e.target.closest('.spine,.face');if(sp&&!e.target.closest('#dlg')){open(sp.dataset.id);return}
+ const c=e.target.closest('[data-coll]');if(c){coll=c.dataset.coll;q='';$('q').value='';render();return}
+ const sc=e.target.closest('[data-step-coll]');if(sc){const ids=COLL.map(x=>x[0]).filter(x=>x!=='seviye');coll=ids[(ids.indexOf(coll)+ +sc.dataset.stepColl+ids.length)%ids.length];render();return}
+ const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;render();return}
+ const mn=e.target.closest('[data-min]');if(mn){const m=my(),k=dkey(new Date()),v=+mn.dataset.min;m.log[k]=v?(m.log[k]||0)+v:0;save();render();return}
+ const kc=e.target.closest('[data-kid]');if(kc){kid=kc.dataset.kid;save();view='kid';tab='shelf';render();scrollTo(0,0);return}
+ if(e.target.closest('[data-newkid]')){test={step:0,id:fam.key||'',grade:2};view='test';render();return}
+ const st2=e.target.closest('[data-step]');if(st2){test.step=+st2.dataset.step;render();scrollTo(0,0);return}
+ const ai=e.target.closest('[data-aid]');if(ai){aSel=ai.dataset.aid;render();return}
+ if(e.target.closest('#anew')){aSel=null;render();return}
+ if(e.target.closest('#acopy')){$('expbox').hidden=false;$('exptxt').value=JSON.stringify(books,null,1);$('expbox').scrollIntoView({behavior:'smooth'});return}
+ if(e.target.closest('#expcopy')){navigator.clipboard?.writeText($('exptxt').value).then(()=>alertBox('Kütüphane panoya kopyalandı.'),()=>{$('exptxt').select();alertBox('Metni seçip kopyalayın.')});return}
+ if(e.target.closest('#adel')){const b=by(aSel);$('aconf').innerHTML=`<div class="card" role="alertdialog" style="margin-top:10px"><p style="margin-top:0">"${esc(b.t)}" silinsin mi?</p><button class="btn ghost" type="button" id="adelyes" style="color:#ff8a80">Evet, sil</button> <button class="btn ghost" type="button" id="adelno">Vazgeç</button></div>`;$('adelyes').focus();return}
+ if(e.target.closest('#adelno')){$('aconf').innerHTML='';return}
+ if(e.target.closest('#adelyes')){books=books.filter(x=>x.id!==aSel);aSel=null;saveCat();render();alertBox('Kitap silindi.');return}
+ if(e.target.closest('#areset')){books=SEED.map(b=>({...b,cover:b.cov?`covers/${b.id}.jpg`:'',feat:b.id==='BK001'}));try{localStorage.removeItem('bookoom.catalog')}catch(x){}aSel=null;render();alertBox('Katalog başlangıç hâline döndü.');return}
+ const pv=e.target.closest('[data-view]');if(pv){open(pv.dataset.view);return}
+});
+$('main').addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const b=e.target.closest('.sbk[data-sid]');if(!b)return;if(b.closest('.kshelf')){if(!b.classList.contains('on'))kopen(b.closest('.srow'),b.dataset.sid);return}if(b.dataset.sid!==onId)sopen(b.dataset.sid)});
+$('main').addEventListener('pointerout',e=>{if(e.pointerType==='touch')return;const kr=e.target.closest('.kshelf .srow');if(kr&&!kr.contains(e.relatedTarget)){kopen(kr,kr.dataset.def);return}const c=e.target.closest('#scase');if(c&&!c.contains(e.relatedTarget))sopen(sdef())});
+$('main').addEventListener('pointerdown',e=>{touch=e.pointerType==='touch'},true);
+$('main').addEventListener('focusin',e=>{const b=e.target.closest('.sbk[data-sid]');if(!b)return;if(b.closest('.kshelf'))kopen(b.closest('.srow'),b.dataset.sid);else sopen(b.dataset.sid)});
+$('main').addEventListener('input',e=>{if(e.target.id==='sq'){SF.q=e.target.value.trim();refreshShelf()}});
+$('main').addEventListener('change',e=>{if(e.target.id==='sage'){SF.age=e.target.value;refreshShelf()}if(e.target.id==='slv'){SF.lv=e.target.value;refreshShelf()}});
+$('main').addEventListener('submit',e=>{if(e.target.id==='cats'){e.preventDefault();e.stopImmediatePropagation()}},true);
+
+$('main').addEventListener('keydown',e=>{const b=e.target.closest('.sbk[data-sid]');if(!b)return;const all=[...document.querySelectorAll('.sbk[data-sid]')],k=all.indexOf(b);if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=all[(k+(e.key==='ArrowRight'?1:-1)+all.length)%all.length];n.focus();n.scrollIntoView({block:'nearest',inline:'center'})}});
+$('main').addEventListener('pointerover',e=>{const s=e.target.closest('.spine');document.querySelectorAll('.spine.sel').forEach(x=>x!==s&&x.classList.remove('sel'));if(s)s.classList.add('sel')});
+$('main').addEventListener('pointerleave',()=>document.querySelectorAll('.spine.sel').forEach(x=>x.classList.remove('sel')));
+
+
+$('me').onclick=()=>{view='kid';tab='shelf';render();scrollTo(0,0)};
+$('theme').onclick=()=>{const r=document.documentElement,n=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=n;try{localStorage.setItem('bookoom.theme',n)}catch(e){}};
+
+$('main').addEventListener('submit',async e=>{e.preventDefault();const id=e.target.id;
+ if(id==='lf'){const raw=$('lid').value.trim(),v=norm(raw);if(!v){$('lerr').textContent='Lütfen e-posta veya telefon yazın.';return}
+  const hv=await sha(v);const f=FAMILIES.find(x=>x.key===v||x.phone===v||(x.hashes||[]).includes(hv));if(f){fam={...f,key:f.key||raw};view='family'}else{test={step:0,id:raw,grade:2};view='test'}render();scrollTo(0,0)}
+ if(id==='tf1'){test.id=$('pid').value.trim();test.name=$('kn').value.trim();test.grade=+$('kg').value;test.step=1;render();scrollTo(0,0)}
+ if(id==='af'){const val=x=>$(x).value.trim();const nid=val('f_id');if(!nid||!val('f_t')){alertBox('Kitap kodu ve adı gerekli.');return}
+  let b=by(nid);const isNew=!b;if(isNew&&!aSel){b={id:nid,cats:[]};books.push(b)}else if(isNew){alertBox('Kitap bulunamadı.');return}
+  Object.assign(b,{t:val('f_t'),a:val('f_a'),il:val('f_il'),p:val('f_p'),pg:+val('f_pg')||'',w:+val('f_w')||'',s:Math.max(0,Math.min(100,+val('f_s')||0)),ul:val('f_ul'),age:val('f_age'),c:$('f_c').value,d:val('f_d'),l:val('f_l'),why:val('f_why'),amz:val('f_amz'),cats:[...document.querySelectorAll('[name=cat]:checked')].map(x=>x.value)});
+  const file=$('f_cov').files[0];
+  if(file){b.cover=await new Promise(res=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas');c.width=420;c.height=560;const x=c.getContext('2d'),r=Math.max(420/im.width,560/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(420-w)/2,(560-h)/2,w,h);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.8))};im.onerror=()=>res(b.cover||'');im.src=u})}
+  if($('f_feat').checked){books.forEach(x=>x.feat=false);b.feat=true}else b.feat=false;
+  aSel=b.id;saveCat();render();alertBox('Kaydedildi.')}
+});
+$('main').addEventListener('change',e=>{if(e.target.id!=='aimp')return;const f=e.target.files[0];if(!f)return;f.text().then(s=>{const d=JSON.parse(s);if(!Array.isArray(d)||!d.every(x=>x&&x.id&&x.t))throw 0;books=d.map(x=>({cats:[],s:30,ul:'orta',c:'#2f6fa3',pg:'',w:'',...x}));saveCat();aSel=null;render();alertBox(d.length+' kitap içe aktarıldı.')}).catch(()=>alertBox('Bu dosya bir Bookoom kütüphanesi değil.'))});
+$('dlg').addEventListener('click',e=>{
+ if(e.target.id==='dlg'||e.target.closest('#cl'))return close();
+ const a=e.target.closest('[data-act]');if(!a)return;if(a.dataset.act==='gwant'){const L=wantL(),gi=L.indexOf(a.dataset.id);if(gi>=0)L.splice(gi,1);else L.push(a.dataset.id);save();const y=scrollY;render();scrollTo(0,y);open(a.dataset.id);return}const m=my(),id=a.dataset.id,key=a.dataset.act;
+ m[key]=m[key].includes(id)?m[key].filter(x=>x!==id):[...m[key],id];if(key==='read'&&m.read.includes(id))m.want=m.want.filter(x=>x!==id);save();const y=scrollY;render();scrollTo(0,y);open(id)});
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+if(location.hash==='#yonetim')view='admin';
+addEventListener('storage',e=>{if(e.key==='bookoom.v2')render()});
+render();
+}
+</script></body></html>
