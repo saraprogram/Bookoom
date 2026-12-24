@@ -65,6 +65,16 @@ function testFolder(d) {
   return sub(kid, String(d.test).slice(0, 40));
 }
 
+// ---------- giriş: e-posta veya telefon (şifresiz; Sara'nın kararı, 24.12.2026) ----------
+const digits10 = x => String(x || '').replace(/\D/g, '').slice(-10);
+function doLogin(d) {
+  const id = String(d.id || '').trim(), email = id.includes('@') ? id.toLowerCase() : '', phone = email ? '' : digits10(id);
+  if (!email && phone.length < 10) return { ok: false, error: 'yok' };
+  const kids = rowsOf(tab('Çocuklar')).rows.filter(x => x['Durum'] !== 'silindi' && (email ? String(x['Veli e-posta']).trim().toLowerCase() === email : digits10(x['Veli telefon']) === phone));
+  if (!kids.length) return { ok: false, error: 'yok' };
+  return { ok: true, email: String(kids[0]['Veli e-posta'] || ''), phone: String(kids[0]['Veli telefon'] || ''), kids: kids.map(x => ({ id: String(x['Çocuk kodu']), name: x['Ad'], grade: +x['Sınıf'] || 2 })) };
+}
+
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
@@ -80,6 +90,7 @@ function doPost(e) {
       else append(sh, Object.assign({ 'Kayıt zamanı': new Date() }, val));
       return out({ ok: true });
     }
+    if (d.kind === 'login2') return out(doLogin(d));
     if (d.kind === 'login') {
       const email = String(d.email || '').trim().toLowerCase();
       const has = rowsOf(tab('Çocuklar')).rows.some(x => String(x['Veli e-posta']).toLowerCase() === email && x['Durum'] !== 'silindi');

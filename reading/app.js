@@ -852,26 +852,33 @@ function shBindBoard(kid, I) {
   app.querySelectorAll('[data-ktab2]').forEach(b => b.onclick = () => go({ name: 'dash', kid: kid.id, tab: b.dataset.ktab2, fresh: true }));
 }
 
-// ----- giriş sayfası: kayıtlı aileler için e-posta kutusu en üstte -----
+// ----- giriş sayfası: üstte giriş (e-posta veya telefon + şifre), altta yeni kayıt -----
+const LOGIN_ERR = { yok: 'Bu e-posta veya telefonla kayıtlı bir aile bulamadık. Kayıt olurken yazdığınız bilgiyi deneyin ya da aşağıdan kayıt olun.', kind: 'Giriş şu anda kullanılamıyor. Biraz sonra tekrar deneyin.' };
 const _oldWelcome = welcome;
 welcome = function () {
   _oldWelcome();
   const h1 = app.querySelector('h1'); if (h1) h1.remove();
   const lg = app.querySelector('#lg'); if (lg && lg.closest('p')) lg.closest('p').remove();
-  app.insertAdjacentHTML('afterbegin', `<div class="pagehead"><h1>Giriş yap <em>veya</em> kayıt ol</h1></div><div class="card stack" id="signin" style="margin-top:10px"><h2 style="margin:0">Kayıtlı aileler</h2>
-  <p class="sm" style="margin:0">Kayıt olurken yazdığınız e-posta adresini girin. Size bir giriş bağlantısı göndereceğiz; şifre yok.</p>
-  <div><label for="le">E-posta</label><input type="text" id="le" inputmode="email" autocomplete="email" placeholder="ornek@gmail.com"></div>
-  <p id="lm" class="sm" style="margin:0"></p><div><button class="btn" id="ls">Giriş bağlantısı gönder</button></div></div>
-  <h2 style="margin:26px 0 6px">Yeni aileler</h2>`);
-  const b = app.querySelector('#ls'), m = app.querySelector('#lm'), inp = app.querySelector('#le');
-  const send = async () => {
-    const email = inp.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { m.textContent = 'E-posta adresi doğru görünmüyor.'; return; }
-    b.disabled = true; m.textContent = 'Gönderiliyor…';
-    try { await post({ kind: 'login', email }); m.innerHTML = `<b>Bağlantı gönderildi.</b> ${esc(email)} adresine gelen e-postadaki bağlantıyı <b>bu cihazda</b> açın (30 dakika geçerli). E-posta gelmediyse önemsiz (spam) klasörüne bakın.`; }
-    catch (e) { m.textContent = 'Gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.'; b.disabled = false; }
+  app.insertAdjacentHTML('afterbegin', `<div class="pagehead"><h1>Giriş yap</h1><p>Bookoom'a kayıtlı aileler buradan girer.</p></div>
+  <form class="card stack" id="signin" style="margin-top:14px">
+  <div><label for="lid">E-posta veya telefon</label><input type="text" id="lid" autocomplete="username" placeholder="ornek@gmail.com veya 05xx xxx xx xx"></div>
+  <p class="sm mute" style="margin:0">Kayıt olurken yazdığınız e-posta adresini veya telefon numarasını girin.</p>
+  <p id="lm" class="sm" style="margin:0;color:var(--red)"></p><div><button class="btn" id="ls" type="submit">Giriş yap</button></div></form>
+  <h2 style="margin:34px 0 6px">Yeni kayıt</h2>`);
+  const f = app.querySelector('#signin'), b = app.querySelector('#ls'), m = app.querySelector('#lm');
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const id = app.querySelector('#lid').value.trim();
+    if (!id) { m.textContent = 'Lütfen e-posta veya telefon numaranızı yazın.'; return; }
+    b.disabled = true; m.style.color = 'var(--mute)'; m.textContent = 'Giriş yapılıyor…';
+    try {
+      const j = await post({ kind: 'login2', id });
+      S.consent = S.consent || { at: new Date().toISOString(), via: 'giriş' };
+      S.contact = { email: j.email || '', phone: j.phone || '' };
+      j.kids.forEach(k => { if (!S.kids.some(x => x.id === k.id)) S.kids.push(Object.assign(k, { reg: true })); });
+      save(); lastSync = 0; go({ name: 'home' });
+    } catch (err) { m.style.color = 'var(--red)'; m.textContent = LOGIN_ERR[err.message] || 'Giriş yapılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.'; b.disabled = false; }
   };
-  b.onclick = send; inp.onkeydown = e => { if (e.key === 'Enter') send(); };
 };
 // diğer sayfalarda koyu ahşap arka plan kapalı
 const _render0 = render;
@@ -887,7 +894,7 @@ function logoutView() {
   const warn = unsent ? `<div class="status wait"><b>${unsent} test henüz Bookoom'a gönderilmedi.</b> Çıkış yaparsanız bu kayıtlar silinir. Önce internete bağlanıp birkaç dakika bekleyin.</div>`
     : open ? `<div class="status wait">Yarım kalan bir test var. Çıkış yaparsanız bu teste bu cihazdan devam edemezsiniz.</div>` : '';
   app.innerHTML = `<div class="pagehead"><h1>Çıkış yap</h1><p>Bu cihazdaki giriş bilgileri silinir. Çocuklarınızın raporları ve kayıtları Bookoom'da kalır.</p></div>
-  <div class="card stack" style="margin-top:18px">${warn}<p style="margin:0">Tekrar girmek için "E-posta ile giriş" seçeneğini kullanın; e-postanıza gelen bağlantıyla çocuklarınız ve raporları geri gelir.</p>
+  <div class="card stack" style="margin-top:18px">${warn}<p style="margin:0">Tekrar girmek için Giriş yap sayfasına e-posta adresinizi veya telefon numaranızı yazın; çocuklarınız ve raporları geri gelir.</p>
   <div class="row"><button class="btn" id="lo-yes">${unsent ? 'Yine de çıkış yap' : 'Çıkış yap'}</button><button class="btn sec" id="lo-no">Vazgeç</button></div></div>`;
   app.querySelector('#lo-no').onclick = () => go({ name: 'home' });
   app.querySelector('#lo-yes').onclick = async () => {
