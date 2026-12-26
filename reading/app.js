@@ -63,16 +63,41 @@ async function fetchReports(kid) {
 }
 
 // ---------- speech + recording ----------
-let voice = null;
-const loadVoice = () => { const v = speechSynthesis.getVoices() || []; voice = v.find(x => /^tr/i.test(x.lang)) || null; };
+// Ses sırası: 1) cihazdaki bilinen Türkçe kadın sesi, 2) uygulamayla gelen kadın sesi kaydı (ses/),
+// 3) cihazdaki başka bir Türkçe ses. Türkçe olmayan bir sesle Türkçe soru okunmaz: çocuk anlayamaz.
+const FEMALE = /emel|yelda|filiz|seda|female|kad[ıi]n/i, CLIPS = typeof VOICE_CLIPS === 'undefined' ? {} : VOICE_CLIPS;
+let voice = null, goodVoice = false;
+const loadVoice = () => {
+  const tr = (speechSynthesis.getVoices() || []).filter(x => /^tr/i.test(x.lang)), f = tr.filter(x => FEMALE.test(x.name));
+  voice = f.find(x => /natural|enhanced|premium/i.test(x.name)) || f[0] || tr[0] || null; goodVoice = !!f.length;
+};
 if ('speechSynthesis' in window) { loadVoice(); speechSynthesis.onvoiceschanged = loadVoice; }
-function speak(text) {
+// Veli "Sesi değiştir" ile seçerse bu cihazda o ses kullanılır.
+const VOICE_KEY = 'bookoom.voice';
+const useClips = () => { let v = ''; try { v = localStorage.getItem(VOICE_KEY) || ''; } catch (e) {} return v === 'clip' || (v !== 'device' || !voice) && !goodVoice; };
+const player = new Audio(); let stopClip = null;
+function hush() { if (stopClip) stopClip(); if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+function speakClip(text) {
   return new Promise(res => {
-    if (!text || !('speechSynthesis' in window)) return res();
-    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; if (voice) u.voice = voice; u.rate = .85; u.volume = 1;
+    const end = ok => { if (stopClip !== halt) return; stopClip = null; clearTimeout(t); player.onended = player.onerror = null; player.pause(); res(ok); }, halt = () => end(true);
+    const t = setTimeout(() => end(player.currentTime > 0), 15000);
+    stopClip = halt; player.onended = () => end(true); player.onerror = () => end(false);
+    player.src = 'ses/' + CLIPS[text] + '.mp3'; player.play().catch(() => end(false));
+  });
+}
+function speakDevice(text) {
+  return new Promise(res => {
+    if (!voice) return res();
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; u.voice = voice; u.rate = .85; u.volume = 1;
     let done = false; const end = () => { if (!done) { done = true; res(); } };
     u.onend = end; u.onerror = end; setTimeout(end, 4000 + text.length * 120); speechSynthesis.speak(u);
   });
+}
+async function speak(text) {
+  if (!text) return;
+  hush();
+  if (CLIPS[text] && useClips() && await speakClip(text)) return;
+  return speakDevice(text);
 }
 let stream = null, rec = null, tick = null;
 function releaseMic() { try { if (stream) stream.getTracks().forEach(t => t.stop()); } catch (e) {} stream = null; }
@@ -89,7 +114,7 @@ function record(seconds, onTick) {
   });
 }
 function stopRec() { clearInterval(tick); if (rec && rec.state !== 'inactive') rec.stop(); }
-function stopAll() { stopRec(); if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+function stopAll() { stopRec(); hush(); }
 const beep = () => { try { navigator.vibrate && navigator.vibrate(200); } catch (e) {} };
 
 // ---------- views ----------
@@ -261,7 +286,8 @@ function testView() {
     app.innerHTML = prog + `<div class="card center"><h1>Merhaba ${esc(kid.name)}!</h1><p>Şimdi birlikte okuyacağız. Telefon sana kelimeler ve bir hikâye gösterecek, bazı soruları sesli soracak. Sen de yüksek sesle okuyup cevap vereceksin.</p>
     <p class="sm mute">Veli için: sessiz bir yer seçin, telefonu çocuğa verin. Yardım etmeyin, ipucu vermeyin. Her bölüm süre dolunca kendiliğinden biter. Sesi duymakta zorlanırsanız telefonun yan tuşuyla <b>medya sesini</b> sonuna kadar açın. (${F.n} formu)</p>
     <div class="row"><button class="btn sec" id="mic">Mikrofonu ve sesi dene</button><button class="btn" id="start">Başlayalım</button></div><p id="m" class="sm"></p></div>`;
-    app.querySelector('#mic').onclick = async () => { const m = app.querySelector('#m'); try { await mic(); releaseMic(); m.textContent = 'Mikrofon hazır.'; await speak('Merhaba! Beni duyuyor musun?'); m.textContent += voice ? ' Ses de hazır.' : ' Türkçe ses bulunamadı; sorular ekranda yazılı olacak.'; } catch (e) { m.textContent = 'Mikrofon izni verilmedi. Tarayıcı ayarlarından izin verin.'; } };
+    app.querySelector('#mic').onclick = async () => { const m = app.querySelector('#m'); try { await mic(); releaseMic(); m.textContent = 'Mikrofon hazır.'; await speak('Merhaba! Beni duyuyor musun?'); m.innerHTML = 'Mikrofon hazır. Sesi net duydunuz mu?' + (voice ? ' <button class="linkbtn" id="vsw">Sesi değiştir</button>' : '');
+      const sw = m.querySelector('#vsw'); if (sw) sw.onclick = () => { try { localStorage.setItem(VOICE_KEY, useClips() ? 'device' : 'clip'); } catch (e) {} speak('Merhaba! Beni duyuyor musun?'); }; } catch (e) { m.textContent = 'Mikrofon izni verilmedi. Tarayıcı ayarlarından izin verin.'; } };
     app.querySelector('#start').onclick = () => set('A');
   } else if (T.step === 'A' || T.step === 'B') {
     const list = T.step === 'A' ? W.real : W.non;
