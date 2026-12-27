@@ -19,6 +19,8 @@ const TABS = {
   'Çocuklar': ['Kayıt zamanı', 'Çocuk kodu', 'Ad', 'Sınıf', 'Veli e-posta', 'Veli telefon', 'Durum'],
   'Sorular': ['Zaman', 'Soru kodu', 'Çocuk kodu', 'Ad', 'Veli e-posta', 'Veli telefon', 'Soru', 'Cevap', 'Durum', 'Bildirim'],
   'Kitap istekleri': ['Zaman', 'Çocuk kodu', 'Ad', 'Veli e-posta', 'Kitap adı', 'Yazar', 'Not', 'Durum'],
+  'Adımlar': ['Zaman', 'Gün', 'Adım', 'Cihaz', 'Çocuk kodu'],
+  'Devam': ['Zaman', 'Aile', 'Çocuk', 'Veli e-posta', 'Veli telefon', 'Devam', 'Ücretsiz bitiş', 'Teklif', 'Teklif gönderildi', 'Katılım', 'Neden', 'Ödedi'],
   'Hata kayıtları': ['Zaman', 'Ne oldu', 'Çocuk kodu', 'Ad', 'Test kodu', 'Ayrıntı', 'Telefon / tarayıcı']
 };
 const book = () => SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET'));
@@ -27,6 +29,7 @@ function tab(name) {
   if (!sh) {
     sh = ss.insertSheet(name); sh.appendRow(TABS[name]); sh.setFrozenRows(1); sh.getRange(1, 1, 1, TABS[name].length).setFontWeight('bold');
     if (name === 'Sorular') sh.getRange('I2:I1000').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['bekliyor', 'onaylandı'], true).build());
+    if (name === 'Devam') { sh.getRange('H2:H1000').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['bekliyor', 'gönder', 'gönderme'], true).build()); sh.getRange('L2:L1000').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['evet', 'hayır'], true).build()); }
   }
   return sh;
 }
@@ -73,6 +76,124 @@ function doLogin(d) {
   const kids = rowsOf(tab('Çocuklar')).rows.filter(x => x['Durum'] !== 'silindi' && (email ? String(x['Veli e-posta']).trim().toLowerCase() === email : digits10(x['Veli telefon']) === phone));
   if (!kids.length) return { ok: false, error: 'yok' };
   return { ok: true, email: String(kids[0]['Veli e-posta'] || ''), phone: String(kids[0]['Veli telefon'] || ''), kids: kids.map(x => ({ id: String(x['Çocuk kodu']), name: x['Ad'], grade: +x['Sınıf'] || 2 })) };
+}
+
+// ---------- devam, fiyat ve adım sayacı ----------
+// Fiyat değişirse yalnızca buradaki sayıyı ve reading/shelf.js içindeki PRICE değerini değiştirin.
+const PRICE = 250, FREE_DAYS = 30, OFFER_QUIZZES = 2;
+const famKey = x => String(x['Veli e-posta'] || '').trim().toLowerCase() || digits10(x['Veli telefon']);
+// "Çocuklar" sekmesine Grup sütununu ekler. Bu sürümden önce kayıtlı aileler "arkadaş" yazılır; sonra kayıt olanlar boş kalır ve "yeni" sayılır.
+function kidsTab() {
+  const sh = tab('Çocuklar'), h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  if (h.indexOf('Grup') < 0) {
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try {
+      const now = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+      if (now.indexOf('Grup') < 0) {
+        const c = sh.getLastColumn() + 1, n = sh.getLastRow() - 1;
+        sh.getRange(1, c).setValue('Grup').setFontWeight('bold');
+        if (n > 0) sh.getRange(2, c, n, 1).setValues(Array.from({ length: n }, () => ['arkadaş']));
+        sh.getRange(2, c, 999, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['yeni', 'arkadaş', 'test'], true).build());
+      }
+    } finally { lock.releaseLock(); }
+  }
+  return sh;
+}
+function families() {
+  const by = {}, ofKid = {};
+  rowsOf(kidsTab()).rows.forEach(x => {
+    const k = famKey(x); if (!k) return;
+    const f = by[k] = by[k] || { key: k, kids: [], email: String(x['Veli e-posta'] || ''), phone: String(x['Veli telefon'] || ''), group: '' };
+    f.kids.push({ id: String(x['Çocuk kodu']), name: x['Ad'], gone: x['Durum'] === 'silindi' });
+    f.group = f.group || String(x['Grup'] || '').trim(); ofKid[String(x['Çocuk kodu'])] = f;
+  });
+  Object.keys(by).forEach(k => { by[k].group = by[k].group || 'yeni'; });
+  return { by, ofKid };
+}
+const quizCount = (tests, f) => Math.max(0, ...f.kids.map(k => tests.filter(t => t['Tür'] === 'kitap quizi' && String(t['Çocuk kodu']) === k.id).length));
+function planOf(kid) {
+  const f = families().ofKid[String(kid)]; if (!f) return null;
+  const r = rowsOf(tab('Devam')).rows.find(x => String(x['Aile']) === f.key) || {};
+  const until = r['Ücretsiz bitiş'] instanceof Date ? r['Ücretsiz bitiş'].toISOString() : '';
+  return { group: f.group, answer: r['Devam'] || '', until, offer: !!r['Teklif gönderildi'], join: r['Katılım'] || '' };
+}
+function step(d) {
+  const ev = String(d.ev), day = Utilities.formatDate(new Date(), 'Europe/Istanbul', 'yyyy-MM-dd');
+  if (ev === 'ziyaret' || ev === 'rapor') {
+    const c = CacheService.getScriptCache(), key = 'EV' + day, n = +(c.get(key) || 0); if (n > 3000) return { ok: true, ev: true };
+    c.put(key, String(n + 1), 21600);
+    append(tab('Adımlar'), { 'Zaman': new Date(), 'Gün': day, 'Adım': ev, 'Cihaz': ev === 'ziyaret' ? String(d.d || '').replace(/\W/g, '').slice(0, 20) : '', 'Çocuk kodu': ev === 'rapor' ? String(d.kid || '').replace(/\W/g, '').slice(0, 40) : '' });
+    return { ok: true, ev: true };
+  }
+  const f = families().ofKid[String(d.kid)], a = d.a === 'evet' ? 'evet' : 'hayır'; if (!f) return { ok: false, error: 'yok' };
+  if (ev !== 'devam' && ev !== 'katil') return { ok: false, error: 'ev' };
+  const sh = tab('Devam'), lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    let { h, rows } = rowsOf(sh), r = rows.find(x => String(x['Aile']) === f.key);
+    if (!r) { append(sh, { 'Zaman': new Date(), 'Aile': f.key, 'Çocuk': f.kids.filter(k => !k.gone).map(k => k.name).join(', '), 'Veli e-posta': f.email, 'Veli telefon': f.phone ? "'" + f.phone : '' }); ({ h, rows } = rowsOf(sh)); r = rows.find(x => String(x['Aile']) === f.key); }
+    const set = (n, v) => sh.getRange(r._r, h.indexOf(n) + 1).setValue(v);
+    if (ev === 'devam') {
+      set('Devam', a); set('Zaman', new Date());
+      if (a === 'evet' && !r['Ücretsiz bitiş']) set('Ücretsiz bitiş', new Date(Date.now() + FREE_DAYS * 864e5));
+    } else {
+      const why = String(d.why || '').slice(0, 200).replace(/^[=+\-@]/, "'$&");
+      set('Katılım', a); set('Neden', why);
+      MailApp.sendEmail(EMAIL, `Bookoom: ${f.kids[0].name} ailesi "${a}" dedi (${PRICE} TL)`, a === 'evet' ? `Aile aylık ${PRICE} TL ile katılmak istiyor. Henüz ödeme alınmadı; veliye siz yazın.\n\nE-posta: ${f.email || '-'}\nTelefon: ${f.phone || '-'}\n\nPara gelince "Devam" sekmesinde Ödedi = evet yazın.\n\n${book().getUrl()}` : `Aile katılmak istemedi. Neden: ${why || '-'}\n\n${book().getUrl()}`);
+    }
+  } finally { lock.releaseLock(); }
+  return { ok: true, ev: true, plan: planOf(d.kid) };
+}
+// Süresi gelen aileleri "bekliyor" yapıp Sara'ya haber verir. Fiyat teklifi yalnızca Sara Teklif = gönder yazınca gider; arkadaş ve test ailelerine gitmez.
+function checkOffers() {
+  const sh = tab('Devam'), { h, rows } = rowsOf(sh), fam = families().by, tests = rowsOf(book().getSheetByName('Testler')).rows, due = [];
+  rows.filter(r => r['Devam'] === 'evet' && !r['Teklif'] && !r['Teklif gönderildi']).forEach(r => {
+    const f = fam[r['Aile']]; if (!f || f.group !== 'yeni' || !f.kids.some(k => !k.gone)) return;
+    const over = r['Ücretsiz bitiş'] instanceof Date && r['Ücretsiz bitiş'].getTime() <= Date.now(), q = quizCount(tests, f);
+    if (!over && q < OFFER_QUIZZES) return;
+    sh.getRange(r._r, h.indexOf('Teklif') + 1).setValue('bekliyor'); due.push(`${r['Çocuk']} (${over ? 'ücretsiz ay bitti' : q + ' kitap quizi bitti'})`);
+  });
+  if (due.length) MailApp.sendEmail(EMAIL, `Bookoom: ${due.length} aileye fiyat sorma zamanı`, `${due.join('\n')}\n\n"Devam" sekmesinde Teklif = gönder yazarsanız veliye aylık ${PRICE} TL sorusu gider. Göndermek istemezseniz "gönderme" yazın.\n\n${book().getUrl()}`);
+}
+function sendOffers() {
+  const sh = tab('Devam'), { h, rows } = rowsOf(sh), todo = rows.filter(r => String(r['Teklif']).trim() === 'gönder' && !r['Teklif gönderildi']); if (!todo.length) return;
+  const fam = families().by;
+  todo.forEach(r => {
+    const f = fam[r['Aile']], kid = f && f.kids.find(k => !k.gone); if (!kid) return;
+    if (f.group !== 'yeni') { sh.getRange(r._r, h.indexOf('Teklif') + 1).setValue('gönderme'); return; }
+    const until = r['Ücretsiz bitiş'] instanceof Date && r['Ücretsiz bitiş'].getTime() > Date.now() ? ` Ücretsiz döneminiz ${Utilities.formatDate(r['Ücretsiz bitiş'], 'Europe/Istanbul', 'dd.MM.yyyy')} tarihine kadar sürüyor.` : '';
+    const link = openLink(kid.id, '', f.email, f.phone, true) + '&p=1';
+    const text = `Merhaba! ${kid.name} bir süredir Bookoom ile okuyor.${until}\n\n${until ? 'Sonrasında' : 'Bundan sonra'} aile başına aylık ${PRICE} TL ile devam etmek ister misiniz? Cevabınız "hayır" da olsa bizim için çok değerli:\n${link}\n\nOtomatik ödeme yoktur.\n\nBookoom`;
+    let done = '';
+    if (f.email) { MailApp.sendEmail(f.email, 'Bookoom ile devam etmek ister misiniz?', text, { name: 'Bookoom', replyTo: EMAIL }); done = 'e-posta '; }
+    else if (f.phone) { MailApp.sendEmail(EMAIL, `Bookoom: ${kid.name} velisine teklifi WhatsApp ile gönderin`, 'https://wa.me/' + waPhone(f.phone) + '?text=' + encodeURIComponent(text)); done = 'WhatsApp bağlantısı Sara\'ya '; }
+    if (done) sh.getRange(r._r, h.indexOf('Teklif gönderildi') + 1).setValue(done + new Date().toLocaleString('tr-TR'));
+  });
+}
+// "Özet" sekmesi: her adımda kaç aile var. Test aileleri sayılmaz.
+function summary() {
+  const { by, ofKid } = families(), tests = rowsOf(book().getSheetByName('Testler')).rows, steps = rowsOf(tab('Adımlar')).rows, dv = rowsOf(tab('Devam')).rows;
+  const all = Object.keys(by).map(k => by[k]).filter(f => f.group !== 'test');
+  const has = rows => { const s = {}; rows.forEach(x => { const f = ofKid[String(x['Çocuk kodu'])]; if (f) s[f.key] = 1; }); return f => !!s[f.key]; };
+  const dvIs = (n, v) => { const s = {}; dv.forEach(x => { if (String(x[n]).trim() === v) s[x['Aile']] = 1; }); return f => !!s[f.key]; };
+  const visits = steps.filter(x => x['Adım'] === 'ziyaret'), dev = {}; visits.forEach(x => { dev[x['Cihaz']] = 1; });
+  const S = [['Kayıt oldu', () => true], ['Testi bitirdi', has(tests.filter(t => t['Tür'] !== 'kitap quizi'))], ['Raporu açtı', has(steps.filter(x => x['Adım'] === 'rapor'))],
+    ['"Devam" dedi', dvIs('Devam', 'evet')], ['Kitap quizi bitirdi', has(tests.filter(t => t['Tür'] === 'kitap quizi'))], [`"${PRICE} TL olur" dedi`, dvIs('Katılım', 'evet')], ['Ödedi', dvIs('Ödedi', 'evet')]];
+  const yeni = all.filter(f => f.group === 'yeni'), ark = all.filter(f => f.group !== 'yeni');
+  const out2 = [['Adım', 'Yeni aileler', 'Yeni ailelerin yüzdesi', 'Arkadaşlar'], ['Siteyi açan cihaz (grup bilinmez)', Object.keys(dev).length, '', '']];
+  S.forEach(s => { const n = yeni.filter(s[1]).length; out2.push([s[0], n, yeni.length ? Math.round(n / yeni.length * 100) + '%' : '', ark.filter(s[1]).length]); });
+  out2.push(['Toplam ziyaret (cihaz × gün)', visits.length, '', ''], ['Güncellendi', Utilities.formatDate(new Date(), 'Europe/Istanbul', 'dd.MM.yyyy HH:mm'), '', '']);
+  const ss = book(), sh = ss.getSheetByName('Özet') || ss.insertSheet('Özet');
+  sh.getRange(1, 1, out2.length, 4).setValues(out2); sh.getRange(1, 1, 1, 4).setFontWeight('bold');
+}
+// Bildirim tetikleyicisiyle çalışır: teklifler her seferinde, sayım ve süre kontrolü saatte bir.
+function planJobs() {
+  kidsTab();
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(5000)) return;
+  try {
+    sendOffers();
+    const p = PropertiesService.getScriptProperties(); if (Date.now() - (+p.getProperty('SUMMARY_AT') || 0) < 3600e3) return;
+    p.setProperty('SUMMARY_AT', String(Date.now())); checkOffers(); summary();
+  } finally { lock.releaseLock(); }
 }
 
 function doPost(e) {
@@ -138,6 +259,7 @@ function doPost(e) {
       if (n) MailApp.sendEmail(EMAIL, `Bookoom: ${d.name} uygulamadan silindi`, `Bir veli ${d.name} (${d.kid}) kaydını uygulamadan sildi. Tablodaki ${n} satır gri yapıldı; kayıtlar Drive'da duruyor. Tamamen silmek isterseniz bunu siz yapın.`);
       return out({ ok: true, rows: n });
     }
+    if (d.kind !== 'rec' && d.kind !== 'done') return out({ ok: false, error: 'kind' });
     const folder = testFolder(d);
     if (d.kind === 'rec') {
       const blob = Utilities.newBlob(Utilities.base64Decode(d.b64), d.mime || 'audio/webm', String(d.file).slice(0, 80));
@@ -161,6 +283,7 @@ function doPost(e) {
 
 function doGet(e) {
   const q = e.parameter || {};
+  if (q.t === TOKEN && q.ev) { try { return out(step(q)); } catch (err) { return out({ ok: false, error: String(err) }); } }
   if (q.t !== TOKEN || !q.kid) return out({ ok: false });
   const sh = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET')).getSheetByName('Testler');
   const v = sh.getDataRange().getValues(), h = v[0], rows = [];
@@ -172,7 +295,8 @@ function doGet(e) {
   }
   let questions = [];
   try { questions = rowsOf(tab('Sorular')).rows.filter(x => String(x['Çocuk kodu']) === q.kid).map(x => ({ at: x['Zaman'] instanceof Date ? x['Zaman'].toISOString() : String(x['Zaman']), q: x['Soru'], a: x['Durum'] === 'onaylandı' ? x['Cevap'] : '' })); } catch (e) {}
-  return out({ ok: true, rows, questions });
+  let plan = null; try { plan = planOf(q.kid); } catch (e) {}
+  return out({ ok: true, rows, questions, plan });
 }
 
 /** Durum "hazır" yapılınca veliye haber verir: e-posta varsa e-posta gönderir; yalnızca telefon varsa
@@ -290,6 +414,7 @@ function notifyPending() {
   const v = sh.getDataRange().getValues(), h = v[0], iD = h.indexOf('Durum'), iB = h.indexOf('Bildirim');
   const lock = LockService.getScriptLock(); if (!lock.tryLock(10000)) return;
   try { for (let i = 1; i < v.length; i++) if (String(v[i][iD]).trim() === 'hazır' && !v[i][iB]) notifyRow(sh, h, i + 1); notifyAnswers(); } finally { lock.releaseLock(); }
+  try { planJobs(); } catch (e) { Logger.log(e); }
 }
 
 // Onaylanan cevapları veliye gönderir.
