@@ -303,7 +303,16 @@ function doGet(e) {
  *  Sara'ya, veliye WhatsApp'tan tek dokunuşla gönderebileceği bir bağlantı yollar. */
 const BOOKS = { BK001: ['Dünyayı Okuyan Çocuk', 21, 'orta'], BK002: ['Tıfıl Şerlok', 35, 'derin'], BK003: ['Bay Pisboğaz', 32, 'derin'], BK004: ['Çizgili', 28, 'hafif'],
   BK005: ['İşte Mert! Okul Konseri', 32, 'orta'], BK006: ['Bir Kedi Daha', 31, 'orta'], BK007: ['Kaybolan Kurabiyeler', 32, 'derin'],
-  BK008: ["Pelin'in Dili Masaya Nasıl Yapıştı?", 20, 'orta'], BK009: ['Sihirli Fasulye / Mavi Çakal', 32, 'orta'], BK010: ['Çizgi Roman Faresi', 35, 'derin'] };
+  BK008: ["Pelin'in Dili Masaya Nasıl Yapıştı?", 20, 'orta'], BK009: ['Sihirli Fasulye / Mavi Çakal', 32, 'orta'], BK010: ['Çizgi Roman Faresi', 35, 'derin'],
+  BK015: ["Para Nasıl Harcanır?", 25, 'orta'],
+  BK016: ["Robin Hood", 50, 'derin'],
+  BK017: ["Görünmez Uli", 47, 'derin'],
+  BK018: ["Bir Şeftali Bin Şeftali", 54, 'derin'],
+  BK019: ["Bunun Adı Findel", 55, 'derin'],
+  BK020: ["Dedektif Zebra ve Kayıp Kurabiyelerin Gizemi", 27, 'orta'],
+  BK021: ["Komik Hayvan İsimleri Bakanlığı", 31, 'derin'],
+  BK022: ["Siyah Beyazlılar Kulübü", 19, 'orta'],
+  BK023: ["Müzedeki Sandalye", 26, 'orta'] };
 const LV = { filiz: 'Filiz', yaprak: 'Yaprak', dal: 'Dal', agac: 'Ağaç', orman: 'Orman' };
 const bookList = s => String(s || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean).map(x => BOOKS[x.toUpperCase()] ? BOOKS[x.toUpperCase()][0] : x);
 const understood = e => e === '' || e == null ? 'puanlandı' : +e >= 10 ? 'çok iyi anladı' : +e >= 7 ? 'iyi anladı' : 'biraz zorlandı';

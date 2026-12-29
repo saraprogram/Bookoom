@@ -70,5 +70,68 @@ BK010: [ // Çizgi Roman Faresi
  ['Değirmende geceleyin karşısına kim çıktı?', 2, 'Bir çizgi roman kedisi.'],
  ['Diğer fareler neden onu değirmende tek başına bıraktılar?', 3, 'Onların dilinden konuşmuyor, farklı ses çıkarıyordu; onu tuhaf bulup aralarında istemediler.'],
  ['Fare ile kedi neden dost oldular?', 3, 'İkisi de hayal dünyasından geliyordu, aynı dili konuşuyordu ve ikisi de dışlanmıştı.']
+],
+BK015: [ // Para Nasıl Harcanır?
+ ["Anne ve baba bir şey almadan önce hep ne diyor?", 2, "\"Bir kez daha düşünelim.\""],
+ ["Baba, anneye sürpriz olarak ne aldı?", 2, "Kocaman bir buket çiçek."],
+ ["Yerli ürün pazarındaki ürünleri kimler üretiyor?", 2, "Yakın çevredeki çiftçiler."],
+ ["Anne ve baba neden bazen daha pahalı olan ürünü seçiyor?", 3, "Yalnız fiyata bakmıyorlar; ürünün kaliteli, sağlıklı ya da doğa dostu olması, çiftçilere ve ihtiyacı olanlara yardım etmesi de önemli. Bir neden söyleyip açıklarsa tam puan."],
+ ["Kız önce çiçek almayı akıllıca bulmadı. Sonra fikri neden değişti?", 3, "Annesinin doğum gününde ne kadar mutlu olduğunu gördü; bazen sevdiğini mutlu etmek fiyattan daha önemlidir."]
+],
+BK016: [ // Robin Hood
+ ["Robin Hood ve adamları hangi ormanda yaşıyordu?", 2, "Sherwood Ormanı'nda."],
+ ["Okçuluk yarışmasının ödülü neydi?", 2, "Altın bir ok."],
+ ["Değirmenci, Robin ve arkadaşlarının yüzüne ne fırlattı?", 2, "Un (bir avuç un)."],
+ ["Şerif okçuluk yarışmasını aslında neden düzenledi? Planı neden işe yaramadı?", 3, "Robin'i yakalamak için tuzak kurdu; Robin dilenci kılığına girdiği için onu tanıyamadı, ödülü bile ona kendi eliyle verdi. İki bölümü de söylerse tam puan."],
+ ["Robin zenginlerden çalıyordu ama halk onu neden kahraman sayıyordu? Sence doğru mu yapıyordu?", 3, "Aldıklarını fakirlere veriyor, çocuklara ve kadınlara zarar vermiyor, halkı ezen yöneticilere karşı çıkıyordu. \"Doğru\" ya da \"yanlış\" demesi fark etmez; nedenini açıklarsa tam puan."]
+],
+BK017: [ // Görünmez Uli
+ ["Uli nelere bakıp onları saymayı severdi? İki örnek ver.", 2, "Pencereler, basamaklar, adımlar, kapılar, çiller. İki örnek tam puan, bir örnek 1 puan."],
+ ["Sınıftaki çocuklar Uli'ye hangi adı taktılar?", 2, "Puhu (puhu kuşu)."],
+ ["Sınıfa yeni gelen kızın adı neydi?", 2, "Uli (Ulrike)."],
+ ["Kitabın adı neden \"Görünmez Uli\"? Uli gerçekten görünmez miydi?", 3, "Hayır. Kimse onunla konuşmuyor, ona bakmıyor, düştüğünde bile fark etmiyordu; kendini görünmez gibi hissediyordu."],
+ ["Puhu kuşu kitabın sonunda neden kayboldu?", 3, "Kuş, Uli'nin korkusunu ve üzüntüsünü gösteriyordu; arkadaşları özür dileyip sınıf kurallar koyunca Uli artık yalnız ve korkmuş değildi. Kendi açıklaması mantıklıysa tam puan."]
+],
+BK018: [ // Bir Şeftali Bin Şeftali
+ ["Pulat ile Sahibali şeftaliyi yedikten sonra çekirdeğini ne yaptılar?", 2, "Bağın bir köşesinde toprağa ektiler (gömdüler)."],
+ ["Çocuklar fidanın yanına neden bir yılan gömdüler?", 2, "Toprağı güçlendirsin, ağaç büyüsün diye (gübre gibi)."],
+ ["Kışın toprağın altında uyuyan çekirdeği kim uyandırdı?", 2, "Badem çiçeği (kokusuyla)."],
+ ["Küçük şeftali ağacı neden bahçıvana hiç meyve vermiyor?", 3, "Onu Pulat ile Sahibali dikip büyüttü; şeftalilerin onların hakkı olduğunu düşünüyor. Bahçıvan emek vermedi, meyveler zengin ağaya gidecekti."],
+ ["Kitabın adı neden \"Bir Şeftali Bin Şeftali\" olabilir?", 3, "Bir şeftalinin çekirdeğinden bir ağaç çıkar, o ağaç da binlerce şeftali verebilir. Ağaç da şeftalilerinin sayısını bine çıkarmak istiyordu. Kendi açıklaması mantıklıysa tam puan."]
+],
+BK019: [ // Bunun Adı Findel
+ ["\"Findel\" ne demek?", 2, "Kalem."],
+ ["Bayan Granger, \"findel\" diyen öğrencilere ne ceza verdi?", 2, "Dersten sonra okulda kalıp yüz kere \"Bu cezayı bir kalemle yazıyorum\" cümlesini yazmak."],
+ ["Nick on yıl sonra Bayan Granger'a yılbaşında ne armağan etti?", 2, "Altın bir dolmakalem. (Onun adına kurulan burs vakfı da doğru sayılır.)"],
+ ["Bayan Granger gerçekten findel sözcüğüne karşı mıydı? Bunu nereden anlıyoruz?", 3, "Hayır. Başta kızmıştı, ama sonra bilerek \"kötü adam\" oldu; savaş sözcüğün yayılmasına yardım etti. Mektubunda bunu anlatıyor. \"Hayır\" 1 puan, açıklaması 2 puan."],
+ ["Nick öğle yemeği fikrini neden önce kimseye söylemedi?", 3, "Findel olayından sonra çekingen olmuştu; yine başının derde girmesinden, gazetelere çıkmaktan korktu."]
+],
+BK020: [ // Dedektif Zebra ve Kayıp Kurabiyelerin Gizemi
+ ["Oyuncak evden ne kayboldu?", 2, "Marmelatlı kurabiyeler."],
+ ["Elektrikli süpürge Vuvu gelirken Nokta nereye girdi?", 2, "Kırıntıların gittiği deliğe."],
+ ["Kurabiyeleri kimler yemişti?", 2, "İki genç fare, Koko ve Jojo."],
+ ["Nokta kırıntıları ve pati izlerini neden takip etti?", 3, "İzlerin onu kurabiyeleri alanlara götüreceğini düşündü. Kırıntılar kurabiyelerden dökülmüştü."],
+ ["Dedektif Zebra kurabiyeleri yiyen farelerin yiyecek bulmasına neden yardım etti?", 3, "Fareler kışın yiyecek bulamadıkları için kurabiyeleri almıştı. Yiyecekleri olursa bunu bir daha yapmaları gerekmez."]
+],
+BK021: [ // Komik Hayvan İsimleri Bakanlığı
+ ["Hayvanlar bakanlığa neden geliyor?", 2, "İsimlerini değiştirmek için."],
+ ["Pencerenin arkasında hayvanlarla kim konuşuyor?", 2, "Sekreter Kuşu."],
+ ["Yabanarısının ilk ismi neydi?", 2, "Aha Ha."],
+ ["Yabanarısı “Ben bir Aha Ha'yım,” deyince ne oldu? Yabanarısı neden sinirlendi?", 3, "Herkes güldü. İsmi gülme sesine benzediği için kimse onu ciddiye almadı."],
+ ["Komik isimli hayvanlar gülmeyeceklerine söz verdi ama yine güldü. Sence Püsküllü Halı Köpekbalığı ne hissetti? Neden?", 3, "Üzüldü ya da utandı. Derin bir iç çekti ve ona verilen söz tutulmadı. Duyguyu söyleyip nedenini açıklarsa tam puan."]
+],
+BK022: [ // Siyah Beyazlılar Kulübü
+ ["Siyah Beyazlılar Kulübü'nün kapısında kimler bekliyordu?", 2, "Penguenler."],
+ ["Züri'nin en yakın arkadaşının adı ne?", 2, "Babu."],
+ ["Züri'nin herkesin geldiği yeni kulübünün adı neydi?", 2, "Kısalar ve Uzunlar Kulübü."],
+ ["Kısalar ve Uzunlar Kulübü'ne neden herkes üye olabildi?", 3, "Çünkü herkes birine göre kısa ya da uzundur. Züri de kimseyi dışarıda bırakmak istemedi."],
+ ["Züri o gece neden hiç uyuyamadı?", 3, "Kulübe alınmadığı için üzüldü, kendini dışlanmış hissetti. Arkadaşı içerideyken o yalnız kaldı."]
+],
+BK023: [ // Müzedeki Sandalye
+ ["Hayri müzeye değil, nereye gitmek istiyordu?", 2, "Denize."],
+ ["Hayri'nin en sevdiği renk hangisi?", 2, "Mavi."],
+ ["Boş odada sandalyeden başka ne vardı?", 2, "Karmaşık görünen bir makine."],
+ ["Müze rehberi Hayri'ye neden kızmadı, hatta onu tebrik etti?", 3, "Sanatçı otuz yıldır birinin sandalyeye oturmasını bekliyordu. Hayri sanat eserini bozmadı, onu tamamladı."],
+ ["Hayri'nin sanat hakkındaki düşüncesi nasıl değişti?", 3, "Önce sanatın çok ciddi olduğunu sanıyordu. Sonra sanatın eğlenceli de olabileceğini, önemli olanın ne hissettirdiği olduğunu anladı."]
 ]
 };
