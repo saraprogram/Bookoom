@@ -18,5 +18,11 @@ const BOOKS = [
  {id:"BK020",t:"Dedektif Zebra ve Kayıp Kurabiyelerin Gizemi",s:27,ul:'orta'},
  {id:"BK021",t:"Komik Hayvan İsimleri Bakanlığı",s:31,ul:'derin'},
  {id:"BK022",t:"Siyah Beyazlılar Kulübü",s:19,ul:'orta'},
- {id:"BK023",t:"Müzedeki Sandalye",s:26,ul:'orta'}
+ {id:"BK023",t:"Müzedeki Sandalye",s:26,ul:'orta'},
+ {id:"BK024",t:"Neşeli Günler İlkokulu: Dino Civcivi",s:56,ul:'derin'},
+ {id:"BK025",t:"Bir Çorap",s:8,ul:'hafif'},
+ {id:"BK026",t:"Yerime Geç Ayı!",s:24,ul:'hafif'},
+ {id:"BK027",t:"Annem, Ben ve Duygularımız",s:29,ul:'orta'},
+ {id:"BK028",t:"İyi Yürekli Dev Memo",s:31,ul:'orta'},
+ {id:"BK029",t:"Safari Park'ta Dev Pancar Çılgınlığı",s:15,ul:'hafif'}
 ];

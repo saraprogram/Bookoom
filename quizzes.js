@@ -133,5 +133,47 @@ BK023: [ // Müzedeki Sandalye
  ["Boş odada sandalyeden başka ne vardı?", 2, "Karmaşık görünen bir makine."],
  ["Müze rehberi Hayri'ye neden kızmadı, hatta onu tebrik etti?", 3, "Sanatçı otuz yıldır birinin sandalyeye oturmasını bekliyordu. Hayri sanat eserini bozmadı, onu tamamladı."],
  ["Hayri'nin sanat hakkındaki düşüncesi nasıl değişti?", 3, "Önce sanatın çok ciddi olduğunu sanıyordu. Sonra sanatın eğlenceli de olabileceğini, önemli olanın ne hissettirdiği olduğunu anladı."]
+],
+BK024: [ // Neşeli Günler İlkokulu: Dino Civcivi
+ ["Kuluçka makinesinin içinde kaç yumurta vardı?", 2, "Dört."],
+ ["Lili'nin babası kimdi?", 2, "Okulun müdürü Bay Elvis."],
+ ["Çocuklar kütüphaneyi kurtarmak için ne yapıp satmayı planladı?", 2, "Kapkek."],
+ ["Mor ve yeşil yumurta gerçekten bir dinozor yumurtası mıydı? Rengi neden değişmişti?", 3, "Hayır. Suzi yumurtaları çok sevdiği için onu kalemle süslemişti. Çocuk \"Evet, çünkü civciv kükredi, gözleri kırmızı parladı\" derse nedenini açıkladığı için bu da kabul edilir."],
+ ["Lili kuralları çiğneyen çocukların arasında kendini neden iyi hissetti?", 3, "Müdürün kızı olduğu için kimsenin onunla arkadaş olmak istemeyeceğinden korkuyordu. O gün kendini onlardan biri gibi hissetti."]
+],
+BK025: [ // Bir Çorap
+ ["Bir çorap kukla olunca ne yapabilir?", 2, "Seni eğlendirebilir."],
+ ["Bir çorap bez olunca ne yapabilir?", 2, "Yerleri silebilir."],
+ ["Eldiven olan çorap, kardan adamın burnuna ne takabilir?", 2, "Havuç."],
+ ["Çorap gerçekten balık oldu mu? Çocuk ne yapıyor?", 3, "Hayır. Çocuk oyun oynuyor, hayal kuruyor."],
+ ["Sen bir çorabı neye dönüştürürdün? Onunla ne yapardın?", 3, "Kitapta olmayan her fikir doğru. Ne yapacağını da anlatırsa tam puan."]
+],
+BK026: [ // Yerime Geç Ayı!
+ ["Derin bir şey yapmak istemediğinde ne diye bağırır?", 2, "\"Dayanamıyorum!\""],
+ ["Derin'in yerine kim geçiyor?", 2, "Ayı."],
+ ["Babası öğle yemeği için masaya ne koydu?", 2, "Bir kâse yeşil salata."],
+ ["Kitabın sonunda Ayı nereye gidiyor? Neden?", 3, "Uçağa binip uzaklara gidiyor. Derin'in istemediği işleri hep o yaptı ve artık dayanamadı."],
+ ["Derin, Ayı'ya iyi davranıyor mu? Neden böyle düşünüyorsun?", 3, "Hayır; istemediği her işi ona yaptırıyor ve ona hiç sormuyor. \"Evet\" derse ve nedenini kitaptan açıklarsa bu da kabul edilir."]
+],
+BK027: [ // Annem, Ben ve Duygularımız
+ ["Annenin başı bulutlu olunca neyi unutur?", 2, "Meyve saatini."],
+ ["Annenin başı güneşliyken birlikte ne pişirirler?", 2, "Kurabiye."],
+ ["Annesi çocuğa ne verdi?", 2, "Sihirli bir gözlük."],
+ ["Annenin başında şimşekler çakınca anne ne hissediyor? Bunu nereden anladın?", 3, "Kızgın. Yüksek sesle ve dişlerini sıkarak konuşuyor, yalnız kalmak istiyor."],
+ ["Kitap duyguları neden havaya benzetiyor olabilir?", 3, "Duygular da hava gibi değişir: Bulut gelir, geçer, sonra güneş açar. Kendi açıklaması mantıklıysa tam puan."]
+],
+BK028: [ // İyi Yürekli Dev Memo
+ ["Memo'nun kravatı zürafa için ne oldu?", 2, "Atkı."],
+ ["Fareler yeni ev olarak nereye yerleşti?", 2, "Memo'nun ayakkabısının içine."],
+ ["Hayvanlar Memo'ya hediye olarak ne verdi?", 2, "Kâğıttan bir taç ve bir kart. Birini söylemesi yeter."],
+ ["Memo giysilerini verirken neden hep \"Zaten...\" diye başlıyor?", 3, "Hayvanlar üzülmesin, hediyeyi rahatça alsın diye. Onlara giysisine ihtiyacı yokmuş gibi söylüyor."],
+ ["Memo başta kentin en yakışıklı devi olmak istiyordu. Sonunda onu mutlu eden ne oldu?", 3, "Güzel giysiler değil; yardım etmek, hayvanların onu sevmesi ve rahat olmak. Birini nedeniyle açıklarsa tam puan."]
+],
+BK029: [ // Safari Park'ta Dev Pancar Çılgınlığı
+ ["Parkın yakında kapatılacağını kim söyledi?", 2, "Penguen."],
+ ["Hayvanlar bitkileri büyütmek için ne kullandı?", 2, "Gübre (kendi kakaları)."],
+ ["Zebra pancarı yiyince ne renk oldu?", 2, "Mor."],
+ ["Zebra dev pancarı neden yemeye karar verdi?", 3, "Pancar o kadar büyüdü ki parkta ziyaretçilere yer kalmadı. Yer açmak istedi."],
+ ["Zebra ile Penguen birbirinden nasıl farklı?", 3, "Zebra umutlu, kararlı ve yeni şeyler deniyor. Penguen hiçbir şeyin işe yaramayacağını düşünüyor, hep karşı çıkıyor."]
 ]
 };
