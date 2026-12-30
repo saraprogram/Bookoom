@@ -828,7 +828,7 @@ function shOpenBook(kid, I, id) {
   <div class="kfacts"><div>Seviye<b>${esc(lv)} ${b.s ?? ''}</b></div><div>Okuma süresi<b style="font-size:14px">${esc(t || '–')}</b></div><div>Sayfa<b>${b.pg || '–'}</b></div></div>
   <div class="row" style="gap:6px">${fit ? `<span class="pill">${fit}</span>` : ''}${b.ul ? `<span class="pill">${DEPTH[b.ul] || esc(b.ul)}</span>` : ''}</div>
   ${state ? `<div style="margin-top:10px">${state}</div>` : ''}
-  ${b.d ? `<h4>Kısa tanıtım</h4><p>${esc(b.d)}</p>` : ''}${b.l ? `<h4>Çocuk ne öğrenir?</h4><p>${esc(b.l)}</p>` : ''}${b.why ? `<h4>Neden öneriyoruz?</h4><p>${esc(b.why)}</p>` : ''}
+  ${b.d ? `<h4>Kısa tanıtım</h4><p>${esc(b.d)}</p>` : ''}${b.l ? `<h4>Çocuk ne öğrenir?</h4><p>${esc(b.l)}</p>` : ''}${b.why ? `<h4>Neden öneriyoruz?</h4><p>${esc(b.why).replace(/ ?Veliye not:/, '</p><p class="vn"><b>Veliye not:</b>')}</p>` : ''}
   <div class="row" style="margin-top:12px">${QUIZ[b.id] ? (open ? `<button class="btn" data-t="${q.id}">Quize devam et</button>` : `<button class="btn" data-q="${b.id}">Bu kitabı bitirdim</button>`) : ''}
   ${WP[b.id] ? `<button class="btn sec" data-w="${b.id}">Kelime oyunu</button>` : ''}
   <button class="btn sec" id="kw">${m.want.includes(b.id) ? '★ İstek listemde' : '+ Okumak istiyorum'}</button></div></div></div>`;
