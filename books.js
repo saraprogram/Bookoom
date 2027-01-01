@@ -24,5 +24,8 @@ const BOOKS = [
  {id:"BK026",t:"Yerime Geç Ayı!",s:24,ul:'hafif'},
  {id:"BK027",t:"Annem, Ben ve Duygularımız",s:29,ul:'orta'},
  {id:"BK028",t:"İyi Yürekli Dev Memo",s:31,ul:'orta'},
- {id:"BK029",t:"Safari Park'ta Dev Pancar Çılgınlığı",s:15,ul:'hafif'}
+ {id:"BK029",t:"Safari Park'ta Dev Pancar Çılgınlığı",s:15,ul:'hafif'},
+ {id:"BK030",t:"Neşeli Günler İlkokulu: Teneffüs Tavşanları",s:54,ul:'derin'},
+ {id:"BK031",t:"Neşeli Günler İlkokulu: Spor Şenliği Tavuğu",s:48,ul:'orta'},
+ {id:"BK032",t:"Çekilin, Ben Okurum!",s:46,ul:'orta'}
 ];

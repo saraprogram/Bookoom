@@ -175,5 +175,26 @@ BK029: [ // Safari Park'ta Dev Pancar Çılgınlığı
  ["Zebra pancarı yiyince ne renk oldu?", 2, "Mor."],
  ["Zebra dev pancarı neden yemeye karar verdi?", 3, "Pancar o kadar büyüdü ki parkta ziyaretçilere yer kalmadı. Yer açmak istedi."],
  ["Zebra ile Penguen birbirinden nasıl farklı?", 3, "Zebra umutlu, kararlı ve yeni şeyler deniyor. Penguen hiçbir şeyin işe yaramayacağını düşünüyor, hep karşı çıkıyor."]
+],
+BK030: [ // Neşeli Günler İlkokulu: Teneffüs Tavşanları
+ ["Çocuklar çimenlikte ilk önce kaç tavşan gördü?", 2, "Dört."],
+ ["Özel misafir Bay Pavıl öğretmenler odasında ne yiyordu?", 2, "Sandviç."],
+ ["Bay Elvis arabasına götürdüğü tavşana hangi adı verdi?", 2, "Hophop."],
+ ["Emma öğretmen neden ellerini tuhaf hareket ettiriyor ve kalemlerini düşürüyordu? Çocuklar ne sandı?", 3, "Gergindi, çünkü bir okul müfettişi dersini izliyordu. Çocuklar el dansı yaptığını, yetenek yarışması için seçmelere katıldığını sandı."],
+ ["Çocuklar Bayan Stella'nın neden cadı olduğunu düşündü? Sence haklılar mıydı?", 3, "Uzun siyah kıyafeti, ürkütücü hali ve Bobi'nin birden çok iyi çalması yüzünden. Gerçekte o bir keman öğretmeni, Bobi de çok yetenekli. \"Haklılardı, gizli kapı vardı\" derse ve nedenini açıklarsa bu da kabul edilir."]
+],
+BK031: [ // Neşeli Günler İlkokulu: Spor Şenliği Tavuğu
+ ["Fotoğraf çekilirken tavuk ne diye bağırdı?", 2, "\"Gıdaaak!\""],
+ ["Karıncaları sonunda nerede buldular?", 2, "Anne-Marie'nin beslenme çantasının içinde."],
+ ["Yeşil \"slime\" aslında neydi?", 2, "Krema."],
+ ["Tavuk sence neden koştu? Gerçekten yarışı kazanmak istiyor muydu?", 3, "O gün çocuklar ne yaptıysa taklit etti: esnedi, dans etti, zıpladı. Onlar koşunca o da koşmuş olabilir. \"Yumurtalarını geri istiyordu\" ya da \"kazanmak istedi\" derse ve nedenini açıklarsa bu da kabul edilir."],
+ ["Anne-Marie camın arkasından bağıran arkadaşlarını neden duymadı? Arkadaşları ne sandı?", 3, "Kulağında kulaklık vardı. Arkadaşları onun kraliçe karınca olduğunu, artık kulaklarını kullanmadığını sandı."]
+],
+BK032: [ // Çekilin, Ben Okurum!
+ ["Benekli Fil'in büyükannesinin adı ne?", 2, "Çizgisiz."],
+ ["Ahtapot Çillipot aynı anda kaç kitap okuyabiliyor?", 2, "Sekiz."],
+ ["Koala Ko geceleri kitap okumak için nereye gidiyor?", 2, "Bahçedeki çadıra."],
+ ["Bilmiş Baykuş, Guguk'un yanında kitabı neden anlatamadı?", 3, "Çünkü o kitabı okumamıştı. Karşısında kitabı gerçekten okumuş biri vardı, yalanı ortaya çıkacaktı."],
+ ["Çita Kita okuma yarışında önce çok gergindi. Sonra neden rahatladı?", 3, "Görevlinin kitabı keyifle okuduğunu gördü. Hep kazanmak ve acele etmek zorunda olmadığını, okumanın tadını çıkarabileceğini anladı."]
 ]
 };
