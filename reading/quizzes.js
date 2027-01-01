@@ -238,5 +238,19 @@ BK037: [ // Balıkların Rüyası
  ["Finalde, top çizgiyi geçecekken topu kim uzaklaştırdı?", 2, "Arda."],
  ["Yarı finalde Ahmet kaleye dönmekten korktu. Dedesi telefonda ona nasıl yardım etti?", 3, "Kendisinin de bazen korktuğunu söyledi, onu zorlamadı, telefonu kapatmadı. Ahmet yalnız olmadığını hissetti."],
  ["“Bence balığın evi, sesinin duyulduğu yerdir.” Ahmet bu sözle ne demek istiyor?", 3, "Ev sadece bir bina değildir; seni duyan, seven insanların yanıdır. Nedenini açıklayan benzer cevaplar kabul edilir."]
+],
+BK038: [ // İşte Mert! Haftanın Yıldızı
+ ["Haftanın Yıldızı seçilen çocuk kim?", 2, "Mert."],
+ ["Okula gelen ünlü kişi Tolga Küçük'ün işi ne?", 2, "Futbolcu."],
+ ["Mert'in köpeğinin adı ne?", 2, "Kırpık."],
+ ["Mert neden sahneye kendisi çıkmak yerine Ahmet'in çıkmasını istedi?", 3, "Ahmet'in köpeği hastaydı ve çok üzgündü. Mert onu neşelendirmek istedi."],
+ ["Mert sahnede “Kolga Tüçük” deyince ünlü futbolcu kızdı mı? Neden “Ert Merdal” dedi?", 3, "Kızmadı, güldü. Mert utanmasın diye o da şaka yapıp Mert'in adını karıştırdı."]
+],
+BK039: [ // İşte Mert! Mert'in Cesareti
+ ["Mert ile Beren köprüyü ne ile yaptı?", 2, "Tahta bir kalas ile."],
+ ["Mert düşmeden hemen önce onu ne ürküttü?", 2, "Kanatlarını çırpan tavuk."],
+ ["Hemşire, cesur olduğu için Mert'e ne ikram etti?", 2, "Bir lolipop."],
+ ["Mert canı çok yandığı hâlde neden ağlamadı?", 3, "Ağlarsa Beren onun cesur olmadığını düşünür diye korktu."],
+ ["Sence Mert'in en cesur davranışı hangisiydi: köprüye çıkmak mı, korktuğunu söylemek mi? Neden?", 3, "Korktuğunu söylemek ve tehlikeli şeye “Hayır” demek. Nedenini açıklayan her cevap kabul edilir."]
 ]
 };

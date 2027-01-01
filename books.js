@@ -33,5 +33,7 @@ const BOOKS = [
  {id:"BK034",t:"Kankalar Sahilde",s:26,ul:'hafif'},
  {id:"BK035",t:"Denizin Derinlikleri",s:44,ul:'derin'},
  {id:"BK036",t:"Çekilin, Ben Yazarım!",s:47,ul:'orta'},
- {id:"BK037",t:"Balıkların Rüyası",s:46,ul:'derin'}
+ {id:"BK037",t:"Balıkların Rüyası",s:46,ul:'derin'},
+ {id:"BK038",t:"İşte Mert! Haftanın Yıldızı",s:26,ul:'orta'},
+ {id:"BK039",t:"İşte Mert! Mert'in Cesareti",s:27,ul:'orta'}
 ];
