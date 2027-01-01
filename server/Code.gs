@@ -331,7 +331,13 @@ const BOOKS = { BK001: ['Dünyayı Okuyan Çocuk', 28, 'orta'], BK002: ['Tıfıl
   BK038: ["İşte Mert! Haftanın Yıldızı", 26, 'orta'],
   BK039: ["İşte Mert! Mert'in Cesareti", 27, 'orta'],
   BK040: ["Neşeli Günler İlkokulu: Havuzdaki Köpekbalığı", 49, 'derin'],
-  BK041: ["Nohut Adam", 46, 'orta'] };
+  BK041: ["Nohut Adam", 46, 'orta'],
+  BK042: ["Neşeli Günler İlkokulu: Süper Köpek", 54, 'derin'],
+  BK043: ["Neşeli Günler İlkokulu: Sihirli Hamster", 56, 'derin'],
+  BK044: ["Cin Ali'nin Topu", 0, 'hafif'],
+  BK046: ["Cin Ali ile Berber Fil", 23, 'hafif'],
+  BK047: ["Bay Kocaburun", 31, 'orta'],
+  BK048: ["Küçük Bayan Aceleci", 26, 'orta'] };
 const LV = { filiz: 'Filiz', yaprak: 'Yaprak', dal: 'Dal', agac: 'Ağaç', orman: 'Orman' };
 const bookList = s => String(s || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean).map(x => BOOKS[x.toUpperCase()] ? BOOKS[x.toUpperCase()][0] : x);
 const understood = e => e === '' || e == null ? 'puanlandı' : +e >= 10 ? 'çok iyi anladı' : +e >= 7 ? 'iyi anladı' : 'biraz zorlandı';

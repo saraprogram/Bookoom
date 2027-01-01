@@ -266,5 +266,47 @@ BK041: [ // Nohut Adam
  ["Uzunçorap'ın saçları neden döküldü?", 2, "Saçına toka olarak taktığı mantarlar zararlıydı."],
  ["Nohut Adam en güzel şapkasını neden kendisi takmadı da Uzunçorap'a verdi?", 3, "Dostu saçları döküldüğü için çok üzgündü. Nohut Adam için arkadaşını mutlu etmek, herkesin beğenisini kazanmaktan daha önemliydi."],
  ["Dükkândaki tabelada “Umutlu ol, umut ol!” yazıyor. Nohut Adam kime, nasıl umut oldu?", 3, "Uzunçorap'a şapkasını vererek; saçları dökülen orman halkına, ona kötü davrandıkları hâlde yardım ederek. Kitaptan örnek veren her cevap kabul edilir."]
+],
+BK042: [ // Neşeli Günler İlkokulu: Süper Köpek
+ ["Suzi Dion Süper Köpek'e yemesi için ne verdi?", 2, "Peynirli sandviçini."],
+ ["Okuldaki gizemli püre aslında neyden yapılmıştı?", 2, "Patates tozundan."],
+ ["Suzi Dion yumurtasına hangi adı vermişti?", 2, "Tarzçor."],
+ ["Çocuklar Barni'nin sırtındaki plastik torbayı neden pelerin sandı?", 3, "Onun uçabilen bir süper köpek olduğuna inanıyorlardı. Torba da rüzgârda pelerin gibi savruluyordu."],
+ ["Sunita gözlükleri takınca neden kendini hasta hissetti? Çocuklar ne sandı?", 3, "Finola'nın gözlük numarası Sunita'nın gözleri için çok yüksekti. Çocuklar ise onu gizemli pürenin hasta ettiğini sandı."]
+],
+BK043: [ // Neşeli Günler İlkokulu: Sihirli Hamster
+ ["Sınıfın hamsterına hangi isim verildi?", 2, "Mantı."],
+ ["Eva yanlışlıkla ne yuttu?", 2, "Büyük bir sinek."],
+ ["Teo'nun çantasından gelen bip sesleri aslında neyin sesiydi?", 2, "Cep telefonunun."],
+ ["Mantı Sunita'yı neden ısırdı?", 3, "Sunita onu baş aşağı tutup kafasını sıkmıştı. Mantı da çok korkmuştu."],
+ ["Çocuklar Eva'nın kurbağaya dönüştüğünü sandı. Eva aslında neden o kadar hareketliydi?", 3, "Çok fazla şeker yemişti: reçelli sandviç, çikolatalı bisküvi, kek ve reçel."]
+],
+BK044: [ // Cin Ali'nin Topu
+ ["Cin Ali'ye topu kim aldı?", 2, "Babası."],
+ ["Top nereye kaçtı?", 2, "Bahçeye."],
+ ["Ağaçta elmalardan başka ne vardı?", 2, "Küçük bir kuş."],
+ ["Küçük kuş neden uçup gitti?", 3, "Çocuklar koşarak ağacın yanına gelince ürktü."],
+ ["Cin Ali iyi bir arkadaş mı? Nereden anladın?", 3, "Evet. Topuyla herkesi oynattı, arkadaşlarına elma verdi."]
+],
+BK046: [ // Cin Ali ile Berber Fil
+ ["Babası kaç bilet aldı?", 2, "Beş."],
+ ["Fil usturayı neresiyle tuttu?", 2, "Hortumuyla."],
+ ["Ayı neyin üzerine çıktı?", 2, "Büyük bir topun."],
+ ["Babası neden tam beş bilet aldı?", 3, "Cin Ali, Suna, ablaları, anneleri ve kendisi için. Hepsi beraber gidecekti."],
+ ["Seyirciler neden kahkahalarla güldü?", 3, "Fil, sabunlu suyu adamın başından aşağı döktü. Adam bembeyaz oldu."]
+],
+BK047: [ // Bay Kocaburun
+ ["Bay Kocaburun hangi köyde yaşıyordu?", 2, "Bücürköy'de."],
+ ["Bay Fırça boyayınca Bay Kocaburun'un burnu hangi renk oldu?", 2, "Kırmızı."],
+ ["Bay Çekiç ne iş yapıyordu?", 2, "Marangozdu."],
+ ["Köylüler “Çok özür dilerim!” derken gerçekten üzgün müydü? Nereden anladın?", 3, "Hayır. Bunu birlikte planlamışlardı, için için gülüyorlardı."],
+ ["Bay Kocaburun ormanda neden ağacın arkasına bakmaktan vazgeçti?", 3, "Daha önce başına gelenleri hatırladı. Burnu yine acısın istemedi."]
+],
+BK048: [ // Küçük Bayan Aceleci
+ ["Küçük Bayan Aceleci her sabah saat kaçta uyanırdı?", 2, "Üçte."],
+ ["Bay Güçlü ona ne getirdi?", 2, "Yetmiş iki yumurta."],
+ ["Bay Saçma ona neye ihtiyacı olduğunu söyledi?", 2, "Tatile."],
+ ["Küçük Bayan Aceleci neden her seferinde güm diye düştü?", 3, "“Dinlenmelisin” ya da “tatil” sözünü duydu. Çalışmayı çok sevdiği için dinlenmek ona felaket gibi geldi."],
+ ["Tatile hazırlanırken gerçekten dinlendi mi? Nereden anladın?", 3, "Hayır. Bütün hafta planladı, alışveriş yaptı, bavul hazırladı, koşturdu."]
 ]
 };

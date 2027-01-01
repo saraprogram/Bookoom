@@ -37,5 +37,11 @@ const BOOKS = [
  {id:"BK038",t:"İşte Mert! Haftanın Yıldızı",s:26,ul:'orta'},
  {id:"BK039",t:"İşte Mert! Mert'in Cesareti",s:27,ul:'orta'},
  {id:"BK040",t:"Neşeli Günler İlkokulu: Havuzdaki Köpekbalığı",s:49,ul:'derin'},
- {id:"BK041",t:"Nohut Adam",s:46,ul:'orta'}
+ {id:"BK041",t:"Nohut Adam",s:46,ul:'orta'},
+ {id:"BK042",t:"Neşeli Günler İlkokulu: Süper Köpek",s:54,ul:'derin'},
+ {id:"BK043",t:"Neşeli Günler İlkokulu: Sihirli Hamster",s:56,ul:'derin'},
+ {id:"BK044",t:"Cin Ali'nin Topu",s:0,ul:'hafif'},
+ {id:"BK046",t:"Cin Ali ile Berber Fil",s:23,ul:'hafif'},
+ {id:"BK047",t:"Bay Kocaburun",s:31,ul:'orta'},
+ {id:"BK048",t:"Küçük Bayan Aceleci",s:26,ul:'orta'}
 ];
