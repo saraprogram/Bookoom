@@ -99,3 +99,5 @@ body[data-view=kid] .back{color:#f6eedc;border-color:#f3c15a55;background:#fffff
 html:has(body[data-view=kid]){background:#120a04}
 body[data-view=kid]{background-attachment:fixed;min-height:100vh}
 .nav [hidden]{display:none!important}
+
+.anl{margin-top:10px;padding:10px 14px;border-left:4px solid #d9822b;border-radius:10px;background:rgba(217,130,43,.14)}

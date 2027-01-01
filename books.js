@@ -27,5 +27,11 @@ const BOOKS = [
  {id:"BK029",t:"Safari Park'ta Dev Pancar Çılgınlığı",s:15,ul:'hafif'},
  {id:"BK030",t:"Neşeli Günler İlkokulu: Teneffüs Tavşanları",s:54,ul:'derin'},
  {id:"BK031",t:"Neşeli Günler İlkokulu: Spor Şenliği Tavuğu",s:48,ul:'orta'},
- {id:"BK032",t:"Çekilin, Ben Okurum!",s:46,ul:'orta'}
+ {id:"BK032",t:"Çekilin, Ben Okurum!",s:46,ul:'orta'},
+ {id:"BK013",t:"Şifayı Kaptık Hastanesi",s:45,ul:'derin'},
+ {id:"BK033",t:"Dünyanın En Korkak Hayvanı",s:32,ul:'hafif'},
+ {id:"BK034",t:"Kankalar Sahilde",s:26,ul:'hafif'},
+ {id:"BK035",t:"Denizin Derinlikleri",s:44,ul:'derin'},
+ {id:"BK036",t:"Çekilin, Ben Yazarım!",s:47,ul:'orta'},
+ {id:"BK037",t:"Balıkların Rüyası",s:46,ul:'derin'}
 ];

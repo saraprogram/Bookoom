@@ -4,6 +4,8 @@ const BAND = { tohum: [0, 14], filiz: [15, 29], yaprak: [30, 44], dal: [45, 59],
 const SH_LV = [['Tohum', 0, 14, '#8fae8b'], ['Filiz', 15, 29, '#79b47f'], ['Yaprak', 30, 44, '#4fa865'], ['Dal', 45, 59, '#2e8b57'], ['Ağaç', 60, 74, '#1f6e44'], ['Orman', 75, 89, '#145232'], ['Gökyüzü', 90, 100, '#3a7bbf']];
 const SH_DAYS = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'], SH_GOAL = 105;
 const CAT = id => (typeof CATALOG !== 'undefined' && CATALOG.find(b => b.id === id)) || null;
+// Konusu küçük çocuğa uygun olmayan kitap (min yaş) puan uysa da önerilmez, rafa konmaz. Sınıf 1 = en az 6 yaş.
+const ageOk = (kid, b) => { const m = b && (b.min || (CAT(b.id) || {}).min); return !m || (+(kid || {}).grade || 1) + 5 >= m; };
 const shBook = b => { const c = b && b.id ? CAT(b.id) : null; return Object.assign({ c: '#6b4a2a', pg: 24 }, c || {}, b || {}); };
 const shLevelName = t => { const m = String(t || '').match(/tohum|filiz|yaprak|dal|ağaç|agac|orman|gökyüzü/i); if (!m) return ''; const w = m[0].toLocaleLowerCase('tr'); return SH_LV.find(l => l[0].toLocaleLowerCase('tr') === (w === 'agac' ? 'ağaç' : w))?.[0] || ''; };
 const shScore = t => { const m = String(t || '').match(/(?:tohum|filiz|yaprak|dal|ağaç|agac|orman|gökyüzü)\s*(\d{1,3})(?!\s*[–-]\s*\d)/i); return m ? +m[1] : null; };
@@ -102,17 +104,17 @@ dash = function () {
 };
 
 function shShelvesHtml(kid, I) {
-  const m = shMy(kid), all = BOOKS.map(shBook);
+  const m = shMy(kid), every = BOOKS.map(shBook), all = every.filter(b => ageOk(kid, b));
   const mark = b => I.readIds.includes(b.id) ? '✓' : m.want.includes(b.id) ? '★' : '';
   let h = '';
   if (!I.last) {
     h += `<div class="card kintro"><h3 style="font:700 24px 'Cormorant Garamond',serif">Önce seviyesini bulalım</h3><p>${esc(firstName(kid.name))} için okuma kontrolü yapılınca Bookoom önerisi ve seviye rafları burada açılır. Bu arada tüm kitaplara göz atabilirsiniz.</p>${shNextHtml(kid, I)}</div>`;
     h += shShelf('Tüm Bookoom kitapları', all.slice().sort((a, b) => a.s - b.s), { mark });
   } else {
-    const rec = recommended(I.last).map(shBook);
+    const rec = recommended(I.last).filter(b => ageOk(kid, b)).map(shBook);
     h += shShelf('Bookoom önerisi', rec, { mark, empty: 'Bookoom önerileri raporla birlikte gelir.' });
     h += shShelf('Okumak istediklerim', m.want.map(id => all.find(b => b.id === id)).filter(Boolean), { mark, empty: 'Henüz yok. Bir kitabı açıp "Okumak istiyorum"a dokun.' });
-    h += shShelf('Okuduklarım', I.readIds.map(id => all.find(b => b.id === id)).filter(Boolean), { mark, empty: 'Bitirdiğin kitaplar burada birikecek. Kitabı bitirince açıp "Bu kitabı bitirdim"e dokun.' });
+    h += shShelf('Okuduklarım', I.readIds.map(id => every.find(b => b.id === id)).filter(Boolean), { mark, empty: 'Bitirdiğin kitaplar burada birikecek. Kitabı bitirince açıp "Bu kitabı bitirdim"e dokun.' });
     const i = SH_LV.findIndex(l => l[0] === I.lv);
     if (i >= 0) for (const [j, t] of [[i, 'Benim seviyem: '], [i - 1, 'Biraz daha kolay: '], [i + 1, 'Meydan okuma: ']]) {
       if (!SH_LV[j]) continue; const [n, lo, hi] = SH_LV[j];
@@ -161,6 +163,7 @@ function shOpenBook(kid, I, id) {
   <div><h2>${esc(b.t)}</h2><p class="mute sm" style="margin:0">${esc([b.a, b.p].filter(Boolean).join(' · '))}</p>
   <div class="kfacts"><div>Seviye<b>${esc(lv)} ${b.s ?? ''}</b></div><div>Okuma süresi<b style="font-size:14px">${esc(t || '–')}</b></div><div>Sayfa<b>${b.pg || '–'}</b></div></div>
   <div class="row" style="gap:6px">${fit ? `<span class="pill">${fit}</span>` : ''}${b.ul ? `<span class="pill">${DEPTH[b.ul] || esc(b.ul)}</span>` : ''}</div>
+  ${b.an ? `<p class="anl"><b>Anlama notu:</b> ${esc(b.an)}</p>` : ''}
   ${state ? `<div style="margin-top:10px">${state}</div>` : ''}
   ${b.d ? `<h4>Kısa tanıtım</h4><p>${esc(b.d)}</p>` : ''}${b.l ? `<h4>Çocuk ne öğrenir?</h4><p>${esc(b.l)}</p>` : ''}${b.why ? `<h4>Neden öneriyoruz?</h4><p>${esc(b.why).replace(/ ?Veliye not:/, '</p><p class="vn"><b>Veliye not:</b>')}</p>` : ''}
   <div class="row" style="margin-top:12px">${QUIZ[b.id] ? (open ? `<button class="btn" data-t="${q.id}">Quize devam et</button>` : `<button class="btn" data-q="${b.id}">Bu kitabı bitirdim</button>`) : ''}

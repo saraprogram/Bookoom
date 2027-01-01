@@ -196,5 +196,47 @@ BK032: [ // Çekilin, Ben Okurum!
  ["Koala Ko geceleri kitap okumak için nereye gidiyor?", 2, "Bahçedeki çadıra."],
  ["Bilmiş Baykuş, Guguk'un yanında kitabı neden anlatamadı?", 3, "Çünkü o kitabı okumamıştı. Karşısında kitabı gerçekten okumuş biri vardı, yalanı ortaya çıkacaktı."],
  ["Çita Kita okuma yarışında önce çok gergindi. Sonra neden rahatladı?", 3, "Görevlinin kitabı keyifle okuduğunu gördü. Hep kazanmak ve acele etmek zorunda olmadığını, okumanın tadını çıkarabileceğini anladı."]
+],
+BK013: [ // Şifayı Kaptık Hastanesi
+ ["Babaanne kaç ülke gezmişti?", 2, "162."],
+ ["Babaanne Zeynoş'a hangi hediyeyi getirdi?", 2, "Pembe bir oyuncak ahtapot."],
+ ["Babaannenin en sevdiği, teki kaybolan çorabın deseni neydi?", 2, "Zebra deseni."],
+ ["Ezgiş dalı ilk gördüğünde neden üzüldü? Sonunda dal hakkında ne düşündü?", 3, "Güzel, özel bir oyuncak bekliyordu; dal sıradan göründü. Sonunda dalın hayal gücüyle binlerce şeye dönüşebileceğini anladı."],
+ ["“Bir çorap, sadece bir çorap değildir.” Sence babaanne bu sözle ne demek istiyor?", 3, "Küçük ve sıradan görünen bir şeyin de hikâyesi vardır; küçük şeylerle büyük işler başarılabilir. Nedenini açıklayan benzer cevaplar kabul edilir."]
+],
+BK033: [ // Dünyanın En Korkak Hayvanı
+ ["Yavru Vombat korkunca ona ne oluyor?", 2, "Bayılıyor."],
+ ["Yavru Vombat ilk deneyinde balonu ne ile patlattı?", 2, "Portakal kabuğu ile (kabuktan çıkan damlalarla)."],
+ ["Yavru Aslan'ın ağaçta kaldığını Yavru Vombat'a kim haber verdi?", 2, "Arkadaşı Kirpicik."],
+ ["Kirpicik, aslanın korkmasına pek üzülmemişti. Yavru Vombat neden yine de yardım etti?", 3, "Herkes zorda kalabilir. Yardım etmezse, onunla alay eden aslan gibi davranmış olacağını düşündü."],
+ ["Aslan sonunda Yavru Vombat'a neden “korkak değilsin” dedi? Sence bayılan biri cesur olabilir mi?", 3, "Çünkü kimse yardım etmezken o bir çözüm buldu. Cesaret hiç korkmamak değil, korksan da denemektir. Nedenini açıklayan her cevap kabul edilir."]
+],
+BK034: [ // Kankalar Sahilde
+ ["İki arkadaşı plaja kim getirdi?", 2, "Aylin'in annesi."],
+ ["Aylin'in “deniz canavarı” sandığı şey aslında neydi?", 2, "Üzeri deniz yosunuyla kaplı Aykut."],
+ ["İpek yerden aldığı çubukla neyi dürtmek istedi?", 2, "Denizyıldızını."],
+ ["Aykut neden “Kovalamak yok! Dürtmek yok! Fırlatmak yok!” dedi?", 3, "Deniz hayvanlarının canı yanmasın, korkmasınlar diye. Onları izlemeyi ve çizmeyi seviyor."],
+ ["Aylin, Ozan ve İpek'le eğlendi ama yine Aykut'la yürümeyi seçti. Sence neden?", 3, "Ozan ve İpek eğlenceliydi ama onu yordu. Aykut onun en yakın arkadaşı; yanında rahat ediyor. Nedenini açıklayan benzer cevaplar kabul edilir."]
+],
+BK035: [ // Denizin Derinlikleri
+ ["Derin ve Deniz'in balıklarının adları ne?", 2, "Pol ve Ponponpoli."],
+ ["Gizemli Kapı kızlara kaç cevap hakkı verdi?", 2, "Üç."],
+ ["Kızlar Işık Kristali'ni gölün içinde neyin içinde buldu?", 2, "Dev bir istiridyenin içinde."],
+ ["Bilmecenin doğru cevabı neydi? Derin ilk iki hakkı neden kaybetti?", 3, "Cevap “Akvaryum”. Derin acele etti ve kardeşini dinlemedi; Deniz akrebin suda yaşamadığını fark etmişti."],
+ ["Kızlar Gölge Mağarası'ndan nasıl çıkabildi?", 3, "Yalnız olmadıklarını, birbirlerine güvendiklerini hatırladılar. Korktuklarını kabul ettiler ve gölgeleriyle yüzleştiler."]
+],
+BK036: [ // Çekilin, Ben Yazarım!
+ ["Cüce Ahtapot'un yarışmada kazanacağı ödül neydi?", 2, "1000 kitap."],
+ ["Flamingo'nun bisikleti ne renkti?", 2, "Kırmızı."],
+ ["Kakapu müzeye hangi kitabını bağışladı?", 2, "“Kayıp Papağan'ın Sırrı”."],
+ ["Öykü yarışmasına gelenlerden neden sadece Cüce Ahtapot kazanabildi?", 3, "Ötekiler Deniz İneği'nin yemeğini bitirmesini beklemeden döndü. O sabretti, beklerken kitap okudu."],
+ ["Papuçgaga neden güzel bir bahçede değil de bataklıkta yazmayı seviyor?", 3, "Herkesin çirkin bulduğu yerde güzellikleri fark ediyor, ilhamı kendisi arıyor. Orada rahat hissediyor."]
+],
+BK037: [ // Balıkların Rüyası
+ ["Aycan'ın kuşunun adı neydi?", 2, "Maviş."],
+ ["Dedesinin Ahmet'e aldığı kaleci eldivenleri ne renkti?", 2, "Lacivert (parmak uçlarında sarı çizgiler vardı)."],
+ ["Finalde, top çizgiyi geçecekken topu kim uzaklaştırdı?", 2, "Arda."],
+ ["Yarı finalde Ahmet kaleye dönmekten korktu. Dedesi telefonda ona nasıl yardım etti?", 3, "Kendisinin de bazen korktuğunu söyledi, onu zorlamadı, telefonu kapatmadı. Ahmet yalnız olmadığını hissetti."],
+ ["“Bence balığın evi, sesinin duyulduğu yerdir.” Ahmet bu sözle ne demek istiyor?", 3, "Ev sadece bir bina değildir; seni duyan, seven insanların yanıdır. Nedenini açıklayan benzer cevaplar kabul edilir."]
 ]
 };
