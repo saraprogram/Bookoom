@@ -252,5 +252,19 @@ BK039: [ // İşte Mert! Mert'in Cesareti
  ["Hemşire, cesur olduğu için Mert'e ne ikram etti?", 2, "Bir lolipop."],
  ["Mert canı çok yandığı hâlde neden ağlamadı?", 3, "Ağlarsa Beren onun cesur olmadığını düşünür diye korktu."],
  ["Sence Mert'in en cesur davranışı hangisiydi: köprüye çıkmak mı, korktuğunu söylemek mi? Neden?", 3, "Korktuğunu söylemek ve tehlikeli şeye “Hayır” demek. Nedenini açıklayan her cevap kabul edilir."]
+],
+BK040: [ // Neşeli Günler İlkokulu: Havuzdaki Köpekbalığı
+ ["Mavin havuzdan çıkınca onu neyin ısırdığını söyledi?", 2, "Bir köpekbalığının."],
+ ["Sebze bahçesindeki kemikleri oraya kim gömmüştü?", 2, "Küçük köpek Rita."],
+ ["Kayra paraşüt oyununda nereye saklanmıştı?", 2, "Ara öğün masasının altına."],
+ ["Anlatan çocuk suda yüzen yara bandını neden piranha sandı?", 3, "Herkes piranhalardan korkuyordu. Yara bandı da kahverengi ve biraz kırmızıydı, İrfan'ın gösterdiği piranha resmine benziyordu."],
+ ["Anlatan çocuk Kayra'ya nasıl iyi bir arkadaş oldu?", 3, "Kayra'nın paraşütten korktuğunu kimseye söylemedi, sırrını tuttu. Şimdi de görünmez olmuş gibi oyun oynuyorlar."]
+],
+BK041: [ // Nohut Adam
+ ["Nohut Adam dükkânında ne yapıyor?", 2, "Şapka tasarlıyor."],
+ ["Nohut Adam'ın en yakın dostunun adı ne?", 2, "Uzunçorap."],
+ ["Uzunçorap'ın saçları neden döküldü?", 2, "Saçına toka olarak taktığı mantarlar zararlıydı."],
+ ["Nohut Adam en güzel şapkasını neden kendisi takmadı da Uzunçorap'a verdi?", 3, "Dostu saçları döküldüğü için çok üzgündü. Nohut Adam için arkadaşını mutlu etmek, herkesin beğenisini kazanmaktan daha önemliydi."],
+ ["Dükkândaki tabelada “Umutlu ol, umut ol!” yazıyor. Nohut Adam kime, nasıl umut oldu?", 3, "Uzunçorap'a şapkasını vererek; saçları dökülen orman halkına, ona kötü davrandıkları hâlde yardım ederek. Kitaptan örnek veren her cevap kabul edilir."]
 ]
 };

@@ -401,5 +401,21 @@ const VOICE_CLIPS = {
  "\"hüzün\" yerine aynı anlamda hangi kelimeyi söyleriz?": "398",
  "\"arka\" kelimesinin zıttı ne?": "399",
  "\"doktor\" yerine aynı anlamda hangi kelimeyi söyleriz?": "400",
- "\"kanıtlamak\" yerine aynı anlamda hangi kelimeyi söyleriz?": "401"
+ "\"kanıtlamak\" yerine aynı anlamda hangi kelimeyi söyleriz?": "401",
+ "Mavin havuzdan çıkınca onu neyin ısırdığını söyledi?": "402",
+ "Sebze bahçesindeki kemikleri oraya kim gömmüştü?": "403",
+ "Kayra paraşüt oyununda nereye saklanmıştı?": "404",
+ "Anlatan çocuk suda yüzen yara bandını neden piranha sandı?": "405",
+ "Anlatan çocuk Kayra'ya nasıl iyi bir arkadaş oldu?": "406",
+ "Nohut Adam dükkânında ne yapıyor?": "407",
+ "Nohut Adam'ın en yakın dostunun adı ne?": "408",
+ "Uzunçorap'ın saçları neden döküldü?": "409",
+ "Nohut Adam en güzel şapkasını neden kendisi takmadı da Uzunçorap'a verdi?": "410",
+ "Dükkândaki tabelada “Umutlu ol, umut ol!” yazıyor. Nohut Adam kime, nasıl umut oldu?": "411",
+ "\"meşhur\" yerine aynı anlamda hangi kelimeyi söyleriz?": "412",
+ "\"soluk\" yerine aynı anlamda hangi kelimeyi söyleriz?": "413",
+ "\"kalıcı\" kelimesinin zıttı ne?": "414",
+ "\"güçsüz\" kelimesinin zıttı ne?": "415",
+ "\"problem\" yerine aynı anlamda hangi kelimeyi söyleriz?": "416",
+ "\"mühim\" yerine aynı anlamda hangi kelimeyi söyleriz?": "417"
 };
