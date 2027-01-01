@@ -434,7 +434,7 @@ function bindProgress(kid) {
 }
 
 function booksHtml(kid, st) {
-  const rec = recommended(st.last).filter(b => ageOk(kid, b)), recIds = rec.map(b => b.id), bd = band(st.last);
+  const rec = recommended(st.last, kid).filter(b => ageOk(kid, b)), recIds = rec.map(b => b.id), bd = band(st.last);
   const quizzes = Object.values(S.tests).filter(t => t.kid === kid.id && t.kind === 'quiz'), rows = S.reports[kid.id] || [];
   const state = b => {
     const q = quizzes.filter(t => t.book === b.id).sort((x, y) => y.started.localeCompare(x.started))[0];
@@ -566,7 +566,7 @@ function report() {
   if (!verdict && dec != null && lang != null) verdict = dec >= .6 && lang >= .6 ? `${kid.name} güçlü bir okur: hem doğru okuyor hem okuduğunu anlıyor.` : dec >= .6 ? `${kid.name} kelimeleri iyi çözüyor; kelime bilgisi ve anlamada desteğe ihtiyacı var.` : lang >= .6 ? `${kid.name} okuduğunu anlıyor; okuma akıcılığında desteğe ihtiyacı var.` : `${kid.name} hem okumada hem anlamada biraz desteğe ihtiyaç duyuyor.`;
   const form = String(r['Form veya kitap'] || ''), date = String(r['Zaman'] || '').slice(0, 10);
   const nf = r === rows[rows.length - 1] && r['Sonraki form'] && LV[r['Sonraki form']] ? r['Sonraki form'] : null;
-  const books = recommended(r).filter(b => ageOk(kid, b));
+  const books = recommended(r, r === rows[rows.length - 1] ? kid : null).filter(b => ageOk(kid, b));
   // tips: explicit, else by weakest areas
   let tips = Array.isArray(d.tips) ? d.tips : [];
   if (!tips.length) {
@@ -635,13 +635,25 @@ function band(r) {
   const w = t.toLocaleLowerCase('tr').match(/tohum|filiz|yaprak|dal|ağaç|agac|orman|gökyüzü/);
   return w ? BAND[w[0]] : null;
 }
-function recommended(r) {
+// Güncel raporda öneriler her açılışta bugünkü kitaplıktan seçilir; eski raporlar o günkü listeyi gösterir.
+const readBooks = kid => BOOKS.filter(b => Object.values(S.tests).some(t => t.kid === kid.id && t.kind === 'quiz' && t.done && t.book === b.id) || (S.reports[kid.id] || []).some(r => r['Tür'] === 'kitap quizi' && r['Form veya kitap'] === b.t));
+function targetScore(r) {
+  const t = String(r['Seviye'] || ''), m = t.match(/≈\s*(\d{1,3})/); if (m) return +m[1];
+  const s = shScore(t); if (s != null) return s;
+  const bd = band(r); return bd ? Math.round((bd[0] + bd[1]) / 2) : null;
+}
+function recommended(r, kid) {
   if (!r) return [];
+  if (kid) {
+    const t = targetScore(r); if (t == null) return [];
+    const words = b => +(CAT(b.id) || {}).w || 0, read = readBooks(kid), wpm = shNum(r['DDS']) || 60;
+    // 1-4. sınıf: en çok 3 rahat oturuşluk (45 dk) kitap, ya da bitirdiği en uzun kitap kadar
+    const cap = +kid.grade >= 5 ? Infinity : Math.max(wpm * 45, ...read.map(words));
+    return BOOKS.filter(b => ageOk(kid, b) && !read.includes(b) && b.s <= t + 3 && words(b) <= cap)
+      .sort((a, b) => Math.abs(a.s - t) - Math.abs(b.s - t) || words(a) - words(b)).slice(0, 6);
+  }
   const named = String(r['Kitaplar'] || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean);
-  if (named.length) return named.map(t => BOOKS.find(b => b.id.toLowerCase() === t.toLowerCase() || b.t.toLocaleLowerCase('tr') === t.toLocaleLowerCase('tr')) || { id: null, t });
-  const bd = band(r); if (!bd) return [];
-  const [lo, hi] = bd;
-  return BOOKS.filter(b => b.s >= lo - 3 && b.s <= hi + 2).sort((a, b) => Math.abs(a.s - lo) - Math.abs(b.s - lo)).slice(0, 5);
+  return named.map(t => BOOKS.find(b => b.id.toLowerCase() === t.toLowerCase() || b.t.toLocaleLowerCase('tr') === t.toLocaleLowerCase('tr')) || { id: null, t });
 }
 
 
@@ -777,7 +789,7 @@ function shShelvesHtml(kid, I) {
     h += `<div class="card kintro"><h3 style="font:700 24px 'Cormorant Garamond',serif">Önce seviyesini bulalım</h3><p>${esc(firstName(kid.name))} için okuma kontrolü yapılınca Bookoom önerisi ve seviye rafları burada açılır. Bu arada tüm kitaplara göz atabilirsiniz.</p>${shNextHtml(kid, I)}</div>`;
     h += shShelf('Tüm Bookoom kitapları', all.slice().sort((a, b) => a.s - b.s), { mark });
   } else {
-    const rec = recommended(I.last).filter(b => ageOk(kid, b)).map(shBook);
+    const rec = recommended(I.last, kid).filter(b => ageOk(kid, b)).map(shBook);
     h += shShelf('Bookoom önerisi', rec, { mark, empty: 'Bookoom önerileri raporla birlikte gelir.' });
     h += shShelf('Okumak istediklerim', m.want.map(id => all.find(b => b.id === id)).filter(Boolean), { mark, empty: 'Henüz yok. Bir kitabı açıp "Okumak istiyorum"a dokun.' });
     h += shShelf('Okuduklarım', I.readIds.map(id => every.find(b => b.id === id)).filter(Boolean), { mark, empty: 'Bitirdiğin kitaplar burada birikecek. Kitabı bitirince açıp "Bu kitabı bitirdim"e dokun.' });
