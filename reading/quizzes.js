@@ -308,5 +308,96 @@ BK048: [ // Küçük Bayan Aceleci
  ["Bay Saçma ona neye ihtiyacı olduğunu söyledi?", 2, "Tatile."],
  ["Küçük Bayan Aceleci neden her seferinde güm diye düştü?", 3, "“Dinlenmelisin” ya da “tatil” sözünü duydu. Çalışmayı çok sevdiği için dinlenmek ona felaket gibi geldi."],
  ["Tatile hazırlanırken gerçekten dinlendi mi? Nereden anladın?", 3, "Hayır. Bütün hafta planladı, alışveriş yaptı, bavul hazırladı, koşturdu."]
+],
+BK045: [ // Cin Ali'nin Topacı
+ ["Cin Ali'ye topacı kim aldı?", 2, "Dayısı."],
+ ["Oyunda ilk kim yoruldu?", 2, "Kaya."],
+ ["Çetin'le ağabeyini pencereden kim çağırdı?", 2, "Halası."],
+ ["Cin Ali topacını döndürmek için neden düz ve temiz bir yer aradı?", 3, "Topaç düz yerde daha iyi döner, taşlı yerde düşer."],
+ ["Kaya, Can ve Çetin neden evlerine gidip topaçlarını getirdi?", 3, "Cin Ali'yi oynarken gördüler, onunla birlikte oynamak istediler."]
+],
+BK049: [ // Cin Ali'nin Atı
+ ["Cin Ali'ye atı kim aldı?", 2, "Babası."],
+ ["At kovadan ne içti?", 2, "Su."],
+ ["Arabaya ilk binen iki çocuk kimdi?", 2, "Suna ve Can."],
+ ["Ayşe ile Gül neden arabaya el salladı?", 3, "Arabayı gördüler, sevindiler ve selam vermek istediler."],
+ ["Çocuklar sonunda ata neden ot ve su verdi?", 3, "At arabayı çekti, yoruldu ve acıktı. Çocuklar atı çok sevdi, ona iyi baktılar."]
+],
+BK050: [ // Cin Ali'nin Karagözlü Kuzusu
+ ["Cin Ali'ye kuzuyu kim verdi?", 2, "Halası."],
+ ["Cin Ali kuzunun boynuna ne bağladı?", 2, "Bir ip."],
+ ["Çoban ne çalıyordu?", 2, "Kaval."],
+ ["Cin Ali kuzusuna neden Karagözlü adını verdi?", 3, "Kuzunun gözleri kapkaraydı."],
+ ["Kuzu neden Cin Ali'nin yanından kalkıp koştu?", 3, "Annesinin sesini duydu, onu özlemişti ve karnı acıkmıştı."]
+],
+BK051: [ // Cin Ali'nin Oyuncakları
+ ["Cin Alilere halasıyla birlikte kim geldi?", 2, "Ömer, halasının küçük oğlu."],
+ ["Oyuncaklar nerenin içindeydi?", 2, "Sandığın."],
+ ["Çocuklar gemiyi nereye bıraktı?", 2, "Havuza."],
+ ["Cin Ali halasının eline neden kolonya döktü?", 3, "Halası misafirdi. Bizde misafire kolonya ikram edilir."],
+ ["Cin Ali misafirini mutlu etmek için ne yaptı?", 3, "Ömer'i bahçeye çıkardı ve bütün oyuncaklarını onunla paylaştı."]
+],
+BK052: [ // Cin Ali Okula Başlıyor
+ ["Cin Ali'nin ablası hangi okulda okuyordu?", 2, "Atatürk İlkokulu'nda."],
+ ["Babası çantayla birlikte ne aldı?", 2, "Defter, kalem ve silgi."],
+ ["Cin Ali'nin öğretmeninin adı neydi?", 2, "Gülşen Hanım."],
+ ["Cin Ali o gece neden uyuyamadı?", 3, "Ertesi gün okula yazılacaktı, çok sevinçli ve heyecanlıydı."],
+ ["Cin Ali “Okuyup Atatürk olacağım.” derken ne demek istedi?", 3, "Çok çalışıp Atatürk gibi büyük işler yapan bir insan olmak istiyordu."]
+],
+BK053: [ // Cin Ali Okulda
+ ["Öğretmen her gün birinci dersten önce ne yapıyor?", 2, "Temizlik yoklaması."],
+ ["Okumayı öğrenince öğretmeni Cin Ali'ye ne taktı?", 2, "Kurdele."],
+ ["“Tazı tavşan” oyununda tavşan kimdi?", 2, "Cin Ali."],
+ ["Cin Ali neden herkesten önce okumayı öğrendi?", 3, "Oyuncaklarındaki ve kartlarındaki yazıları oynarken okudu, yani her gün oynayarak çalıştı."],
+ ["Cin Ali'nin temizliğe önem verdiğini nereden anlıyoruz?", 3, "Ellerini ve yüzünü yıkıyor, tırnaklarını kesiyor, temiz mendil ve yakayla okula geliyor."]
+],
+BK054: [ // Cin Ali Çocuk Bahçesinde
+ ["Annesi çocukları her hafta hangi gün çocuk bahçesine götürürdü?", 2, "Çarşamba günü."],
+ ["Bahçenin kapısındaki simitçiden ne aldılar?", 2, "Birer tane simit."],
+ ["Mehmet ile Cin Ali kum havuzunda ayaklarını neyle örttüler?", 2, "Kumla."],
+ ["Teyzesi çocuk bahçesine gitmelerine neden izin verdi?", 3, "Yolun kenarından yürüyeceklerine ve yaramazlık yapmayacaklarına söz verdiler, yanlarında Selma ablaları da vardı."],
+ ["Tek kişilik salıncaklarda çocuklar nasıl anlaştı?", 3, "Sırayla bindiler: önce ikisi bindi, ötekiler salladı; sonra yer değiştirdiler."]
+],
+BK055: [ // Cin Ali Kır Gezisinde
+ ["Kır gezisi hangi gün yapıldı?", 2, "Çarşamba günü."],
+ ["Nuri topu tutarken ayağı neye takıldı?", 2, "Taşa."],
+ ["Kaplumbağa çocuklardan korkunca ne yaptı?", 2, "Başını kabuğunun içine çekti."],
+ ["Nuri düşünce Cin Ali nasıl bir arkadaş olduğunu gösterdi?", 3, "Yardımsever bir arkadaş olduğunu; koşup Nuri'yi yerden kaldırdı."],
+ ["Kaplumbağa neden sonra yeniden yürümeye başladı?", 3, "Çocuklar ona zarar vermedi, korkusu geçti."]
+],
+BK056: [ // Bay Unutkan
+ ["Bay Unutkan yanlışlıkla nereye girdi?", 2, "Gardırobun içine."],
+ ["Bay Unutkan postaneden ne alacaktı?", 2, "Pul."],
+ ["Yolun ortasında hangi hayvan vardı?", 2, "Koyun."],
+ ["Bay Unutkan mesajı neden durmadan tekrar etti?", 3, "Unutmaktan korkuyordu, aklında tutmaya çalışıyordu."],
+ ["Bay Çiftçi neden “Bence asıl şu an sen bir pancarsın!” dedi?", 3, "Bay Unutkan utandı ve yüzü pancar gibi kıpkırmızı oldu. Bay Çiftçi şaka yaptı."]
+],
+BK057: [ // Küçük Bayan Bilge
+ ["Küçük Bayan Pisboğaz ne taşıyordu?", 2, "Pembe kremalı kocaman bir pasta."],
+ ["Bay Haylaz'ın paketinden ne çıktı?", 2, "Hapşırtma tozu."],
+ ["Bay Saçma'nın uçağı aslında neydi?", 2, "Bir kapı paspası."],
+ ["Küçük Bayan Bilge cumartesi günü neden üzgündü?", 3, "Her şeye hayır diyordu, hiç arkadaşı kalmayacak diye korktu."],
+ ["Bay Saçma'nın uçağına binmek neden tehlikeli değildi?", 3, "Kanadı, motoru ve tekerleği yoktu, sadece bir paspastı; yani uçamazdı."]
+],
+BK058: [ // Küçük Bayan İnatçı
+ ["Küçük Bayan İnatçı ne pişirmek istiyordu?", 2, "Omlet."],
+ ["Otobüs onu nereye götürdü?", 2, "Soğukdiyar'a."],
+ ["Karların arasından çıkıp onu kim uyardı?", 2, "Bir solucan."],
+ ["Küçük Bayan İnatçı kayıp düşünce neden “Bu çok eğlenceliydi!” dedi?", 3, "İnatçıydı, yanıldığını kabul etmek istemedi."],
+ ["“Ben asla üşütmem!” dedi ama aslında ne oldu? Nereden anladın?", 3, "Üşüttü, çünkü durmadan hapşırıyordu."]
+],
+BK059: [ // Şu Yaramaz Tavşanlar
+ ["Tavşan komşu Koca Ayı'dan ilk önce ne istedi?", 2, "Bal."],
+ ["Koca Ayı çayına kaç kaşık bal ekledi?", 2, "On kaşık."],
+ ["Kapıya bırakılan sepette pastadan başka neler vardı?", 2, "Odun, kitap ve bir not."],
+ ["Koca Ayı “Bende hiç bal yok” derken doğru mu söylüyordu? Nereden anladın?", 3, "Hayır. Hemen sonra çayına on kaşık bal koydu."],
+ ["Koca Ayı o gece neden uyuyamadı?", 3, "Tavşanların iyiliği onu düşündürdü, yalnız olduğunu ilk kez hissetti."]
+],
+BK060: [ // Sihirli Dokunuş
+ ["Nejla'nın köpeğinin adı ne?", 2, "Leydi."],
+ ["Leydi arabanın nesini yırttı?", 2, "Brandasını, yani örtüsünü."],
+ ["Nejla ile Memo sözlükte hangi komik kelimeyi buldu?", 2, "Püskürük."],
+ ["Memo brandaları neden değiştirdi?", 3, "Leydi gönderilmesin diye. Ona bir gün dokunmayı çok istiyordu, Nejla'yı da korudu."],
+ ["Nejla'nın Memo hakkındaki düşüncesi nasıl değişti?", 3, "Önce onu hantal ve sıkıcı sanıyordu. Tanıyınca meraklı, bilgili ve çok cesur olduğunu anladı."]
 ]
 };

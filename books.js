@@ -43,5 +43,18 @@ const BOOKS = [
  {id:"BK044",t:"Cin Ali'nin Topu",s:0,ul:'hafif'},
  {id:"BK046",t:"Cin Ali ile Berber Fil",s:23,ul:'hafif'},
  {id:"BK047",t:"Bay Kocaburun",s:31,ul:'orta'},
- {id:"BK048",t:"Küçük Bayan Aceleci",s:26,ul:'orta'}
+ {id:"BK048",t:"Küçük Bayan Aceleci",s:26,ul:'orta'},
+ {id:"BK045",t:"Cin Ali'nin Topacı",s:19,ul:'hafif'},
+ {id:"BK049",t:"Cin Ali'nin Atı",s:0,ul:'hafif'},
+ {id:"BK050",t:"Cin Ali'nin Karagözlü Kuzusu",s:19,ul:'hafif'},
+ {id:"BK051",t:"Cin Ali'nin Oyuncakları",s:13,ul:'hafif'},
+ {id:"BK052",t:"Cin Ali Okula Başlıyor",s:23,ul:'hafif'},
+ {id:"BK053",t:"Cin Ali Okulda",s:25,ul:'hafif'},
+ {id:"BK054",t:"Cin Ali Çocuk Bahçesinde",s:24,ul:'hafif'},
+ {id:"BK055",t:"Cin Ali Kır Gezisinde",s:26,ul:'hafif'},
+ {id:"BK056",t:"Bay Unutkan",s:21,ul:'orta'},
+ {id:"BK057",t:"Küçük Bayan Bilge",s:26,ul:'orta'},
+ {id:"BK058",t:"Küçük Bayan İnatçı",s:23,ul:'orta'},
+ {id:"BK059",t:"Şu Yaramaz Tavşanlar",s:18,ul:'orta'},
+ {id:"BK060",t:"Sihirli Dokunuş",s:56,ul:'derin'}
 ];

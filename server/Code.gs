@@ -337,7 +337,20 @@ const BOOKS = { BK001: ['Dünyayı Okuyan Çocuk', 28, 'orta'], BK002: ['Tıfıl
   BK044: ["Cin Ali'nin Topu", 0, 'hafif'],
   BK046: ["Cin Ali ile Berber Fil", 23, 'hafif'],
   BK047: ["Bay Kocaburun", 31, 'orta'],
-  BK048: ["Küçük Bayan Aceleci", 26, 'orta'] };
+  BK048: ["Küçük Bayan Aceleci", 26, 'orta'],
+  BK045: ["Cin Ali'nin Topacı", 19, 'hafif'],
+  BK049: ["Cin Ali'nin Atı", 0, 'hafif'],
+  BK050: ["Cin Ali'nin Karagözlü Kuzusu", 19, 'hafif'],
+  BK051: ["Cin Ali'nin Oyuncakları", 13, 'hafif'],
+  BK052: ["Cin Ali Okula Başlıyor", 23, 'hafif'],
+  BK053: ["Cin Ali Okulda", 25, 'hafif'],
+  BK054: ["Cin Ali Çocuk Bahçesinde", 24, 'hafif'],
+  BK055: ["Cin Ali Kır Gezisinde", 26, 'hafif'],
+  BK056: ["Bay Unutkan", 21, 'orta'],
+  BK057: ["Küçük Bayan Bilge", 26, 'orta'],
+  BK058: ["Küçük Bayan İnatçı", 23, 'orta'],
+  BK059: ["Şu Yaramaz Tavşanlar", 18, 'orta'],
+  BK060: ["Sihirli Dokunuş", 56, 'derin'] };
 const LV = { filiz: 'Filiz', yaprak: 'Yaprak', dal: 'Dal', agac: 'Ağaç', orman: 'Orman' };
 const bookList = s => String(s || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean).map(x => BOOKS[x.toUpperCase()] ? BOOKS[x.toUpperCase()][0] : x);
 const understood = e => e === '' || e == null ? 'puanlandı' : +e >= 10 ? 'çok iyi anladı' : +e >= 7 ? 'iyi anladı' : 'biraz zorlandı';
