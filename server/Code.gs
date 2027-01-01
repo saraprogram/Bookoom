@@ -301,7 +301,7 @@ function doGet(e) {
 
 /** Durum "hazır" yapılınca veliye haber verir: e-posta varsa e-posta gönderir; yalnızca telefon varsa
  *  Sara'ya, veliye WhatsApp'tan tek dokunuşla gönderebileceği bir bağlantı yollar. */
-const BOOKS = { BK001: ['Dünyayı Okuyan Çocuk', 21, 'orta'], BK002: ['Tıfıl Şerlok', 35, 'derin'], BK003: ['Bay Pisboğaz', 32, 'derin'], BK004: ['Çizgili', 28, 'hafif'],
+const BOOKS = { BK001: ['Dünyayı Okuyan Çocuk', 28, 'orta'], BK002: ['Tıfıl Şerlok', 34, 'derin'], BK003: ['Bay Pisboğaz', 24, 'orta'], BK004: ['Çizgili', 30, 'hafif'],
   BK005: ['İşte Mert! Okul Konseri', 26, 'orta'], BK006: ['Bir Kedi Daha', 31, 'orta'], BK007: ['Kaybolan Kurabiyeler', 32, 'derin'],
   BK008: ["Pelin'in Dili Masaya Nasıl Yapıştı?", 20, 'orta'], BK009: ['Sihirli Fasulye / Mavi Çakal', 32, 'orta'], BK010: ['Çizgi Roman Faresi', 35, 'derin'],
   BK015: ["Para Nasıl Harcanır?", 25, 'orta'],
