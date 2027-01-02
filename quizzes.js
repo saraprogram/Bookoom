@@ -434,5 +434,124 @@ BK065: [ // Mülteci Kimdir?
  ["Majid en çok hangi oyunu sever?", 2, "Top oynamayı, yani futbolu."],
  ["İnsanlar evlerini ve ülkelerini neden bırakıp gitti? İki neden söyle.", 3, "Savaş vardı, tehlikedeydiler; bazılarının dini, fikri ya da farklılığı kabul edilmedi."],
  ["Yazar neden iki kez “tıpkı senin ve benim gibi” diyor?", 3, "Mültecilerin de bizim gibi insanlar olduğunu anlatmak için: okula gitmek, arkadaş bulmak, oynamak istiyorlar."]
+],
+BK066: [ // Tıfıl Şerlok: Kayıp Patateslerin Gizemi
+ ["Torba patlayınca patatesler nereye yuvarlandı?", 2, "Merdivenden aşağı."],
+ ["Yerde bulunan çantanın üzerinde hangi harfler vardı?", 2, "A ve L."],
+ ["Son patatesi kim buldu?", 2, "Bıdık."],
+ ["İki adamın kapıyı açamadığını Tıfıl Şerlok nasıl anladı?", 3, "Kapının önünde iki farklı ayak izi vardı ama üst köşedeki örümcek ağı bozulmamıştı."],
+ ["Aykut Bey aslında hırsız mıydı? Nereden anladın?", 3, "Hayır. Apartmana yeni taşınmıştı; deposunun anahtarı uymamıştı ve kaybettiği çantasını arıyordu."]
+],
+BK067: [ // Tıfıl Şerlok: Gizli Hayran
+ ["Tıfıl Şerlok paspasın üzerinde ne buldu?", 2, "Bir hediye paketi. İçinden ahududulu pasta çıktı."],
+ ["İkinci adres aslında neresiydi?", 2, "İtfaiye istasyonu."],
+ ["Üçüncü pastayı hangi hayvan yedi?", 2, "Su aygırı."],
+ ["Gizli hayran kimdi? Çocuklar bunu nasıl anladı?", 3, "Ella. Adreslerdeki hataları yan yana koyunca “adım ella” yazısı çıktı."],
+ ["Ella neden böyle bir oyun hazırladı?", 3, "Tıfıl Şerlok dedektifliği çok seviyordu; onu sevindirmek istedi."]
+],
+BK068: [ // Tıfıl Şerlok: Yaz Kampı Macerası
+ ["Cem yelken yapmayı kimden öğrendi?", 2, "Babasından."],
+ ["Gece yarısı binada dolaşan kişi kimdi?", 2, "Lale Öğretmen."],
+ ["Çocuklar yolu bulmak için gökyüzünde neyi aradı?", 2, "Büyük Ayı Takımyıldızı'nı."],
+ ["“İsmi lazım değil” aslında neydi? Denizciler ona neden böyle diyordu?", 3, "Tavşandı. Denizciler adını söylemenin uğursuzluk getireceğine inanıyordu."],
+ ["Bella neden Kakao'yu herkesten sakladı?", 3, "Kampa gizlice getirmişti, çünkü evde kalırsa çok mutsuz olacağını düşündü."]
+],
+BK069: [ // Tıfıl Şerlok: Londra Macerası
+ ["Cem bit pazarından ne satın aldı?", 2, "Bir düdük."],
+ ["Kayıp kuzgunun adı neydi?", 2, "Roki (Rocky)."],
+ ["Bella kuş evlerinin önüne ne serpti?", 2, "Kekikli cips."],
+ ["Sarışın çocuk kimdi? Kuzgunu neden bu kadar çok arıyordu?", 3, "Prens George. Efsaneye göre kuzgunlardan biri eksik olursa krallık düşecekti; o da kral olmak istiyordu."],
+ ["Roki sonunda neden geri geldi?", 3, "Cem'in düdüğünün sesini duydu. O bir kuzgun düdüğüydü."]
+],
+BK070: [ // Görünmez İp
+ ["İkizler gece neden uyandı?", 2, "Gök çok gürledi."],
+ ["Görünmez ip neyden yapılmıştı?", 2, "Sevgiden."],
+ ["Anneleri kızınca ip kopuyor mu?", 2, "Hayır, asla kopmuyor."],
+ ["İp görünmüyorsa orada olduğunu nasıl anlarız?", 3, "Gözümüzle değil, yüreğimizle hissederiz."],
+ ["İkizler sonunda neden korkmadan uyudu?", 3, "Annelerinin yanında olmasalar da onunla bağlı olduklarını anladılar."]
+],
+BK071: [ // Kaybolan Eldiven
+ ["Yaşlı adam ormana ne toplamaya gitmiş?", 2, "Odun."],
+ ["Eldivenin içine ilk önce kim girmiş?", 2, "Farecik."],
+ ["Yaşlı adamın köpeğinin adı ne?", 2, "Benekli."],
+ ["Hayvanlar neden eldivene girmek istemiş?", 3, "Hava çok soğukmuş, ısınmak istemişler."],
+ ["Sence Farecik yeşil bereyi görünce ne düşündü?", 3, "Orası da sıcacık, yeni bir yuva olabilir diye düşündü."]
+],
+BK072: [ // Komik Yer İsimleri Oteli
+ ["Kuşlar nerede tatil yapıyordu?", 2, "Otelde, havuz kenarında."],
+ ["Ördek hangi yerden geliyordu?", 2, "Tavuk'tan."],
+ ["Başta hiç gülmeyen kuş hangisiydi?", 2, "Kukabura."],
+ ["Kukabura “Memleket neresi?” diye sorunca “Hiçbir Yer” cevabına neden şaşırdı?", 3, "Yerkoşarının bir yerde yaşamadığını sandı. Oysa Hiçbir Yer bir yerin adıydı."],
+ ["Kukabura komik isimlere kızıyordu. Kendi memleketinin adı neydi ve neden komikti?", 3, "Tepetaklak. Onun yeri de komik isimliydi, sonunda o da güldü."]
+],
+BK073: [ // Büyük Macera
+ ["Tavuk kimi görmek istiyordu?", 2, "Teyzesini."],
+ ["Dört arkadaş yola çıkmadan önce neyi inceledi?", 2, "Haritalarını."],
+ ["Köydeki evlerin damları ne renkti?", 2, "Kırmızı."],
+ ["Büyük Macera'dan önceki gece üç arkadaş neden uyuyamadı?", 3, "Korkuyor ve endişeleniyorlardı: Ya fırtına, yangın çıkarsa diye düşündüler."],
+ ["Tavuk neden “Bazen küçük maceralar büyüklerden iyidir” dedi?", 3, "Uzağa gitmeden, yakındaki köyde güvenle ve çok eğlendiler."]
+],
+BK074: [ // Ben Bir Dinozorum!
+ ["Farecik ne gibi kükremek istiyordu?", 2, "Dinozor gibi."],
+ ["İlk aşamada iki neyin üzerinde dikilmek gerekiyordu?", 2, "Bacağının üzerinde."],
+ ["Farecik sonunda kendini ne sandı?", 2, "Kuş."],
+ ["“Roar” diye kükreyen aslında kimdi? Resimlerden nasıl anladın?", 3, "Arkadaki gerçek dinozor. Resimde kocaman kuyruğu ve ayağı görünüyor."],
+ ["Farecik dinozora neden “Tavuk Kardeş” dedi?", 3, "Arkasındakinin gerçek dinozor olduğunu anlamadı, onu tavuk sandı."]
+],
+BK075: [ // Peppa Pig: Büyüyünce Ne Olsam?
+ ["Tavşan Rebecca büyüyünce ne olmak istiyor?", 2, "Kraliçe."],
+ ["Koyun Suzy hangi işi yapmak istiyor?", 2, "Doktor ya da hemşire olmak istiyor."],
+ ["Babacık nerede çalışıyor?", 2, "Kocaman bir ofiste."],
+ ["Peppa neden “Eh, iyi değilmiş o hâlde!” dedi?", 3, "Annesi işinde başkalarına ne yapacaklarını söylemiyordu. Peppa bunun önemli olduğunu sandı."],
+ ["Peppa sonunda nasıl bir iş buldu? Neden onu seçti?", 3, "Herkese çamur birikintilerine atlamayı gösterecek, çünkü en çok bunu yapmaktan hoşlanıyor."]
+],
+BK076: [ // Annem Bir Melek
+ ["Annenin mavi elbisesinin üzerinde ne var?", 2, "Küçük bulutlar."],
+ ["Anne şarkı söyleyince onu kimler dinliyor?", 2, "Kelebekler."],
+ ["Doğum günü pastası neredeyse ne kadar büyüktü?", 2, "Bir roket kadar."],
+ ["Çocuk annesine nasıl yardım ediyor? İki örnek söyle.", 3, "Odasını topluyor, oyuncaklarını ve kıyafetlerini topluyor, ayakkabıları diziyor, yastıkları yerine koyuyor."],
+ ["Annesi öykü okuyunca yatak gerçekten gemiye mi dönüşüyor?", 3, "Hayır. Hayal kuruyorlar; öykü o kadar güzel ki kendilerini yolculukta sanıyorlar."]
+],
+BK077: [ // Kelime Koleksiyoncusu
+ ["Can hangi şeyleri topluyordu?", 2, "Kelimeleri."],
+ ["Can kelimeleri neyin üzerine yan yana dizdi?", 2, "İpe."],
+ ["Can, arabasını çekerek nereye gitti?", 2, "Çok yüksek bir tepeye."],
+ ["Can neden topladığı bütün kelimeleri havaya savurdu?", 3, "Onları başka çocuklarla paylaşmak istedi."],
+ ["Yeni kelimeler öğrenmek Can'a nasıl yardım etti?", 3, "Düşüncelerini, duygularını ve hayallerini daha kolay anlatabildi; şiirler ve şarkılar yazdı."]
+],
+BK078: [ // Mış Gibi
+ ["Ramon ne yapmayı çok seviyordu?", 2, "Resim yapmayı."],
+ ["Ağabeyi Leon resme bakınca ne yaptı?", 2, "Kahkahalarla güldü."],
+ ["Marisol buruşuk resimleri nereye asmıştı?", 2, "Odasının duvarlarına."],
+ ["Ramon neden aylarca güzel resim çizemedi?", 3, "Ağabeyi ona gülmüştü. Her resmin tam doğru olması gerektiğini sandı."],
+ ["“Vazoymuş gibi” sözü Ramon'u nasıl değiştirdi?", 3, "Resmin aynısı olmasına gerek olmadığını anladı, yine özgürce ve mutlu çizdi."]
+],
+BK079: [ // Minik Elif Anaokuluna Başlıyor
+ ["Elif kaç yaşına girdi?", 2, "Dört."],
+ ["Elif hangi resimli askıyı seçti?", 2, "Güneş resimli askıyı."],
+ ["Teraziye konan oyuncakların en ağırı hangisiydi?", 2, "Koyun."],
+ ["Elif annesine neden “Gitmesen olmaz mı?” dedi?", 3, "İlk günüydü, yeni bir yerde annesinden ayrılmak ona zor geldi."],
+ ["Elif anaokulunu sevdi mi? Nereden anladın?", 3, "Evet. Arkadaş buldu, kahkahalarla güldü ve ertesi gün yine geleceği için sevindi."]
+],
+BK080: [ // Gündüz ve Gece
+ ["Gaye o gün neyi kutlamıştı?", 2, "Doğum gününü."],
+ ["Gökyüzünden geçen parlak şerit neydi?", 2, "Kayan bir yıldız."],
+ ["Çocuklar hafta sonu babalarıyla nereye gitti?", 2, "Kamp yapmaya."],
+ ["Dünya dönmeseydi gece ve gündüz nasıl olurdu?", 3, "Birbirini böyle izlemezdi; bir yarısı uzun süre aydınlık, öbür yarısı karanlık kalırdı."],
+ ["Çadırdaki siyah resmi kim yaptı? Nasıl?", 3, "Güneş. Gaye'nin gölgesi çadıra düştü."]
+],
+BK081: [ // Ay'ı Kim Çaldı?
+ ["Berk en çok neye bakmayı seviyor?", 2, "Ay'a."],
+ ["Berk bahçede ilk önce hangi hayvanı gördü?", 2, "Kirpi'yi."],
+ ["Berk büyüyünce ne olmayı hayal ediyor?", 2, "Astronot."],
+ ["O gece Ay aslında neredeydi?", 3, "Bulutların arkasındaydı. Onu kimse çalmadı."],
+ ["Köstebek Berk'i neden Baykuş'a gönderdi?", 3, "Baykuş çok şey biliyordu ve ağacın tepesinden bütün bahçeyi görüyordu."]
+],
+BK082: [ // Benim Duygularım ve Annem
+ ["Kitabın başında ne çıktı?", 2, "Fırtına."],
+ ["Yağmur bitince ortaya ne çıkar?", 2, "Gökkuşağı."],
+ ["Gök gürülderken anne ne yapmak istiyor?", 2, "Birlikte dans etmek ve yüksek sesle şarkı söylemek."],
+ ["Bu kitaptaki fırtına aslında ne?", 3, "Kızgınlık, üzüntü, korku gibi büyük duygular."],
+ ["Anne neden “Bazen anneler de ağlar” diyor?", 3, "Kızı yalnız olmadığını bilsin; herkes bazen üzülür."]
 ]
 };

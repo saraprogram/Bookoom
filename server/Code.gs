@@ -355,7 +355,24 @@ const BOOKS = { BK001: ['Dünyayı Okuyan Çocuk', 28, 'orta'], BK002: ['Tıfıl
   BK062: ["Pekicik", 38, 'orta'],
   BK063: ["Sevgi Masalı", 52, 'derin'],
   BK064: ["Üç Huysuz Keçi", 34, 'hafif'],
-  BK065: ["Mülteci Kimdir?", 19, 'hafif'] };
+  BK065: ["Mülteci Kimdir?", 19, 'hafif'],
+  BK066: ["Tıfıl Şerlok: Kayıp Patateslerin Gizemi", 35, 'derin'],
+  BK067: ["Tıfıl Şerlok: Gizli Hayran", 36, 'derin'],
+  BK068: ["Tıfıl Şerlok: Yaz Kampı Macerası", 38, 'derin'],
+  BK069: ["Tıfıl Şerlok: Londra Macerası", 41, 'derin'],
+  BK070: ["Görünmez İp", 25, 'orta'],
+  BK071: ["Kaybolan Eldiven", 21, 'hafif'],
+  BK072: ["Komik Yer İsimleri Oteli", 34, 'derin'],
+  BK073: ["Büyük Macera", 28, 'orta'],
+  BK074: ["Ben Bir Dinozorum!", 19, 'orta'],
+  BK075: ["Peppa Pig: Büyüyünce Ne Olsam?", 30, 'orta'],
+  BK076: ["Annem Bir Melek", 20, 'hafif'],
+  BK077: ["Kelime Koleksiyoncusu", 30, 'orta'],
+  BK078: ["Mış Gibi", 30, 'orta'],
+  BK079: ["Minik Elif Anaokuluna Başlıyor", 29, 'hafif'],
+  BK080: ["Gündüz ve Gece", 28, 'hafif'],
+  BK081: ["Ay'ı Kim Çaldı?", 25, 'orta'],
+  BK082: ["Benim Duygularım ve Annem", 22, 'hafif'] };
 const LV = { filiz: 'Filiz', yaprak: 'Yaprak', dal: 'Dal', agac: 'Ağaç', orman: 'Orman' };
 const bookList = s => String(s || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean).map(x => BOOKS[x.toUpperCase()] ? BOOKS[x.toUpperCase()][0] : x);
 const understood = e => e === '' || e == null ? 'puanlandı' : +e >= 10 ? 'çok iyi anladı' : +e >= 7 ? 'iyi anladı' : 'biraz zorlandı';

@@ -61,5 +61,22 @@ const BOOKS = [
  {id:"BK062",t:"Pekicik",s:38,ul:'orta'},
  {id:"BK063",t:"Sevgi Masalı",s:52,ul:'derin'},
  {id:"BK064",t:"Üç Huysuz Keçi",s:34,ul:'hafif'},
- {id:"BK065",t:"Mülteci Kimdir?",s:19,ul:'hafif'}
+ {id:"BK065",t:"Mülteci Kimdir?",s:19,ul:'hafif'},
+ {id:"BK066",t:"Tıfıl Şerlok: Kayıp Patateslerin Gizemi",s:35,ul:'derin'},
+ {id:"BK067",t:"Tıfıl Şerlok: Gizli Hayran",s:36,ul:'derin'},
+ {id:"BK068",t:"Tıfıl Şerlok: Yaz Kampı Macerası",s:38,ul:'derin'},
+ {id:"BK069",t:"Tıfıl Şerlok: Londra Macerası",s:41,ul:'derin'},
+ {id:"BK070",t:"Görünmez İp",s:25,ul:'orta'},
+ {id:"BK071",t:"Kaybolan Eldiven",s:21,ul:'hafif'},
+ {id:"BK072",t:"Komik Yer İsimleri Oteli",s:34,ul:'derin'},
+ {id:"BK073",t:"Büyük Macera",s:28,ul:'orta'},
+ {id:"BK074",t:"Ben Bir Dinozorum!",s:19,ul:'orta'},
+ {id:"BK075",t:"Peppa Pig: Büyüyünce Ne Olsam?",s:30,ul:'orta'},
+ {id:"BK076",t:"Annem Bir Melek",s:20,ul:'hafif'},
+ {id:"BK077",t:"Kelime Koleksiyoncusu",s:30,ul:'orta'},
+ {id:"BK078",t:"Mış Gibi",s:30,ul:'orta'},
+ {id:"BK079",t:"Minik Elif Anaokuluna Başlıyor",s:29,ul:'hafif'},
+ {id:"BK080",t:"Gündüz ve Gece",s:28,ul:'hafif'},
+ {id:"BK081",t:"Ay'ı Kim Çaldı?",s:25,ul:'orta'},
+ {id:"BK082",t:"Benim Duygularım ve Annem",s:22,ul:'hafif'}
 ];
