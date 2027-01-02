@@ -56,5 +56,10 @@ const BOOKS = [
  {id:"BK057",t:"Küçük Bayan Bilge",s:26,ul:'orta'},
  {id:"BK058",t:"Küçük Bayan İnatçı",s:23,ul:'orta'},
  {id:"BK059",t:"Şu Yaramaz Tavşanlar",s:18,ul:'orta'},
- {id:"BK060",t:"Sihirli Dokunuş",s:56,ul:'derin'}
+ {id:"BK060",t:"Sihirli Dokunuş",s:56,ul:'derin'},
+ {id:"BK061",t:"Hıhıcık",s:39,ul:'orta'},
+ {id:"BK062",t:"Pekicik",s:38,ul:'orta'},
+ {id:"BK063",t:"Sevgi Masalı",s:52,ul:'derin'},
+ {id:"BK064",t:"Üç Huysuz Keçi",s:34,ul:'hafif'},
+ {id:"BK065",t:"Mülteci Kimdir?",s:19,ul:'hafif'}
 ];

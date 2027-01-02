@@ -399,5 +399,40 @@ BK060: [ // Sihirli Dokunuş
  ["Nejla ile Memo sözlükte hangi komik kelimeyi buldu?", 2, "Püskürük."],
  ["Memo brandaları neden değiştirdi?", 3, "Leydi gönderilmesin diye. Ona bir gün dokunmayı çok istiyordu, Nejla'yı da korudu."],
  ["Nejla'nın Memo hakkındaki düşüncesi nasıl değişti?", 3, "Önce onu hantal ve sıkıcı sanıyordu. Tanıyınca meraklı, bilgili ve çok cesur olduğunu anladı."]
+],
+BK061: [ // Hıhıcık
+ ["Anne ve babası Hıhıcık'a hangi iki harfi öğretmişti?", 2, "I ve H."],
+ ["Hıhıcık uykuyla ilgili kelimeleri nereye sakladı?", 2, "Yastığının altına."],
+ ["Hıhıcık kelime çuvalını mutfağa kadar neyle taşıdı?", 2, "Büyük oyuncak kamyonuyla."],
+ ["Öğretmen “doksan dokuz, yüz” deyince Hıhıcık neden “Nerede yüzeyim?” diye sordu?", 3, "Yüz kelimesini sayı değil, suda yüzmek sandı."],
+ ["Hıhıcık kelimeleri neden anne ve babasının üstüne attı?", 3, "Onların da konuşmasını istiyordu. Parkta babasıyla konuşan küçük kızı görünce aklına bu fikir geldi."]
+],
+BK062: [ // Pekicik
+ ["Bu hikâyeyi anlatan kadının mesleği ne?", 2, "Gazeteci."],
+ ["Pekicik doğduğu gün iş yerindeki arkadaşlar ne göndermişti?", 2, "Bir çiçek: küçük bir devetabanı."],
+ ["Babası Pekicik'ten hangi resmi yapmasını istedi?", 2, "Doğa resmi: iki dağ, bir güneş, beş kuş, inekler ve çiçekler."],
+ ["“Brokoli mi yemek istersin yoksa brokoli mi?” Bu soruda neden gerçek bir seçim yok?", 3, "İki seçenek de aynı; Pekicik ne seçerse seçsin brokoli yiyecek."],
+ ["Sonunda Pekicik değişti mi? Nereden anladın?", 3, "Evet. “Hayır, yemeyeceğim!” diye bağırdı ve panayırda öteki çocuklarla oynadı."]
+],
+BK063: [ // Sevgi Masalı
+ ["Kuş, prensesin nesini istedi?", 2, "Uykusunu."],
+ ["Koçali kız kardeşine hangi adı verdi?", 2, "Lale."],
+ ["Yedi kardeş kılıçla neyi ikiye böldü?", 2, "Bir örsü."],
+ ["Çoban aslında kimdi? Nereden anladın?", 3, "Koçali'ydi. Prensesin başından geçenleri biliyordu, sonunda “Beni bu saraydan kovan padişah baban” dedi."],
+ ["Prenses masalın başından sonuna nasıl değişti?", 3, "Önce kibirliydi, herkesi küçük görüyordu. Sonunda sevmeyi öğrendi, halkın arasında yaşamak istedi."]
+],
+BK064: [ // Üç Huysuz Keçi
+ ["Köprünün altında kim yaşarmış?", 2, "Bir trol."],
+ ["Keçiler dağdaki otlaklara neden gitmek istemiş?", 2, "Karınlarını doyurmak, otlanmak için."],
+ ["Büyük keçi trole neyle toslamış?", 2, "Boynuzlarıyla."],
+ ["Trol küçük keçiyi neden yemeden bırakmış?", 3, "Daha büyük bir keçi gelecek diye bekledi, daha çok yemek istedi."],
+ ["Küçük ve ortanca keçi trolü nasıl kandırmış?", 3, "“Arkamdan gelen ağabeyim benden daha büyük” diyerek."]
+],
+BK065: [ // Mülteci Kimdir?
+ ["Ayla'nın ülkesi neresi?", 2, "Suriye."],
+ ["Mülteciler yeni bir ülke bulana kadar nerede kalıyor?", 2, "Kamplarda."],
+ ["Majid en çok hangi oyunu sever?", 2, "Top oynamayı, yani futbolu."],
+ ["İnsanlar evlerini ve ülkelerini neden bırakıp gitti? İki neden söyle.", 3, "Savaş vardı, tehlikedeydiler; bazılarının dini, fikri ya da farklılığı kabul edilmedi."],
+ ["Yazar neden iki kez “tıpkı senin ve benim gibi” diyor?", 3, "Mültecilerin de bizim gibi insanlar olduğunu anlatmak için: okula gitmek, arkadaş bulmak, oynamak istiyorlar."]
 ]
 };
