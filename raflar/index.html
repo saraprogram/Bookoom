@@ -236,8 +236,6 @@ footer div{max-width:1240px;margin:0 auto;padding:22px 20px;display:flex;gap:16p
 .sbe.l{left:10px}.sbe.r{right:10px;transform:scaleX(-1)}
 .sbk{flex:none;position:relative;height:var(--h);width:var(--w);border:0;padding:0;background:none;cursor:pointer;perspective:900px;transition:width .55s cubic-bezier(.2,.8,.2,1),height .55s cubic-bezier(.2,.8,.2,1),transform .4s,margin .4s;color:#fff}
 .sbk.on{width:210px;height:290px;z-index:3}
-.sbk.lean{transform:rotate(-4deg);transform-origin:bottom right;margin-left:10px}
-.sbk.lean.on{transform:none;margin-left:3px}
 .ssp{position:absolute;inset:0;border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,#0006,#ffffff38 9%,#0000 20%,#0000 80%,#0005),var(--c);box-shadow:inset 0 0 0 1px #0002,2px 0 4px #0008;transition:opacity .35s,transform .55s;transform-origin:left center}
 .ssp::before,.ssp::after{content:"";position:absolute;left:0;right:0;height:5px;background:linear-gradient(#f4d58d,#b88a35);box-shadow:0 7px 0 -3px #e7c07a}
 .ssp::before{top:12px}.ssp::after{bottom:18px}
@@ -257,7 +255,6 @@ footer div{max-width:1240px;margin:0 auto;padding:22px 20px;display:flex;gap:16p
 .ulscale .hafif{background:#cfe8c7;color:#1f4a1a}.ulscale .orta{background:#f6dfa8;color:#5a3d06}.ulscale .derin{background:#f2c1b3;color:#6b1f0e}
 .ulscale .cur{opacity:1;border-color:currentColor;font-weight:700}
 .booms{display:inline-flex;gap:3px}.booms i{width:18px;height:18px;background:#8884;clip-path:polygon(50% 0,61% 32%,95% 20%,72% 48%,100% 70%,64% 68%,58% 100%,42% 72%,10% 92%,28% 62%,0 40%,34% 36%,22% 6%,46% 26%)}.booms i.on{background:#e8a400}
-.sseal{position:absolute;top:-14px;right:-14px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6dc9a,#c08a34 60%,#8a5d1c);color:#3a2306;display:grid;place-content:center;text-align:center;font:700 11px/1.05 'DM Sans',sans-serif;box-shadow:0 4px 10px #0008,inset 0 0 0 3px #f3d48a66;transform:rotate(12deg);z-index:4;opacity:0;transition:opacity .3s}
 .sbk.on .kshelf{position:relative;margin:34px 0 10px}
 .kplate{position:relative;z-index:5;display:table;margin:0 auto -6px;padding:10px 26px;border-radius:7px;background:linear-gradient(#f0d08a,#b8862f 55%,#9c6f22);color:#2e1c05;font:700 24px/1.1 'Cormorant Garamond',Georgia,serif;box-shadow:inset 0 1px 0 #fff8,0 4px 10px #0007}
 .kshelf .srx{padding-top:30px}.kshelf .srow{height:320px}
@@ -268,7 +265,6 @@ footer div{max-width:1240px;margin:0 auto;padding:22px 20px;display:flex;gap:16p
 .ulscale .hafif{background:#cfe8c7;color:#1f4a1a}.ulscale .orta{background:#f6dfa8;color:#5a3d06}.ulscale .derin{background:#f2c1b3;color:#6b1f0e}
 .ulscale .cur{opacity:1;border-color:currentColor;font-weight:700}
 .booms{display:inline-flex;gap:3px}.booms i{width:18px;height:18px;background:#8884;clip-path:polygon(50% 0,61% 32%,95% 20%,72% 48%,100% 70%,64% 68%,58% 100%,42% 72%,10% 92%,28% 62%,0 40%,34% 36%,22% 6%,46% 26%)}.booms i.on{background:#e8a400}
-.sseal{opacity:1}
 .sbk.sfill{cursor:default;pointer-events:none;filter:saturate(.35) brightness(.45)}
 .sbk:not(.sfill):hover .ssp{filter:brightness(1.12)}
 .splates{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:1240px;margin:4px auto 0;padding:0 16px}
@@ -288,6 +284,21 @@ footer div{max-width:1240px;margin:0 auto;padding:22px 20px;display:flex;gap:16p
 .ddots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}.ddots i{width:9px;height:9px;border-radius:50%;background:#8884}.ddots i.on{background:var(--gold)}
 .ftlink{background:none;border:0;color:var(--gold);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
 @media(max-width:760px){.sfilters{grid-template-columns:1fr 1fr}.sfilters label:first-child{grid-column:1/-1}}
+/* yatay ve eğik kitaplar */
+.sbk.lean{transform:rotate(var(--a));transform-origin:var(--o) bottom;margin:0 var(--mr,0) 0 var(--ml,0)}
+.sbk.lean.on{transform:none;margin:0}
+.spile{flex:none;position:relative;display:flex;flex-direction:column-reverse;align-items:center;margin:0 7px}
+.sbk.flat{width:var(--h);height:var(--w);translate:var(--dx) 0}
+.sbk.flat.on{width:var(--h);height:var(--w)}
+.flat .ssp{border-radius:1px 3px 3px 1px;background:linear-gradient(#ffffff38,#0000 22%,#0000 78%,#0006),var(--c);box-shadow:inset 0 0 0 1px #0002,0 2px 3px #0009}
+.flat .ssp::before,.flat .ssp::after{top:0;bottom:0;left:auto;right:auto;width:5px;height:auto;background:linear-gradient(90deg,#f4d58d,#b88a35);box-shadow:7px 0 0 -3px #e7c07a}
+.flat .ssp::before{left:12px}.flat .ssp::after{right:18px}
+.flat .ssp span{inset:0 30px 0 26px;writing-mode:horizontal-tb;transform:none;font-size:14px;line-height:1}
+.flat .ssp b{top:50%;left:auto;right:-8px;translate:0 -50%}
+.sbk.flat.on .ssp{opacity:1;transform:none;filter:brightness(1.15);box-shadow:0 0 0 2px #e8b65a}
+.flat .scv{inset:auto;left:50%;bottom:calc(100% + var(--b) + 5px);width:138px;height:184px;margin-left:-69px;transform:translateY(24px);pointer-events:none}
+.sbk.flat.on .scv{transform:none}
+@media(max-width:600px){.flat .scv{width:117px;height:156px;margin-left:-58px}}
 @media(max-width:600px){.srx{padding:40px 40px 0}.srow{height:300px}.sbk.on{height:260px;width:186px}.sbe{width:22px;height:96px}}
 @media(prefers-reduced-motion:reduce){.sbk,.ssp,.scv,.lampg{transition:none!important;animation:none!important}}
 
@@ -384,18 +395,32 @@ function smatch(b){const s=SF.q.toLocaleLowerCase('tr');if(s&&![b.t,b.a,b.il,b.p
  if(SF.lv&&lvOf(b.s)!==SF.lv)return false;return true}
 const scur=()=>sfilt()?books.filter(smatch):sh==='all'?books.slice():books.filter(b=>lvOf(b.s)===sh).sort((a,b)=>a.s-b.s);
 const sdims=b=>{const p=+b.pg||25;return {h:Math.round(205+Math.min(85,p*1.6)),w:Math.round(28+Math.min(30,p*0.55))}};
-function sbk(b,lean){const {h,w}=sdims(b),m=fam?my():null;
- return `<button class="sbk${lean?' lean':''}" data-sid="${esc(b.id)}" style="--c:${esc(b.c)};--h:${h}px;--w:${w}px" aria-label="${esc(b.t)}, ${esc(b.a)}${b.id===featB().id?' (Günün önerisi)':''}"><span class="ssp"><span>${esc(b.t)}</span>${m&&m.read.includes(b.id)?'<b>✓</b>':wantL().includes(b.id)?'<b>★</b>':''}</span><span class="scv">${cover(b)}<span class="sstrip">Bu kitabı aç</span></span>${view==='home'&&b.id===featB().id?'<span class="sseal" aria-hidden="true">Günün<br>önerisi</span>':''}</button>`}
+// Raf düzeni: çoğu kitap dik durur; bazıları yanındakine yaslanır, bazıları küçük bir yığında yatar.
+const SARR=['uuluu3uuruuluu3uuru','uu3uuluuruuu3uuluuu','uruu3uuluuu3uuruulu'];
+function sarrange(list,seed,dims,draw){
+ const P=SARR[seed%3],n=list.length,out=[];let i=0,k=0,prev=null;
+ while(i<n){const c=P[k++%P.length],b=list[i],d=dims(b),a=3.5+(i*7+seed)%3;
+  if(c==='3'&&n-i>=5){const pile=[];let t=0;while(pile.length<4&&i<n-1&&t+Math.max(30,dims(list[i]).w)<=150){t+=Math.max(30,dims(list[i]).w);pile.push(list[i++])}
+   pile.sort((x,y)=>dims(y).h-dims(x).h);let above=t;
+   out.push(`<span class="spile">${pile.map((x,j)=>{const w=Math.max(30,dims(x).w);above-=w;return draw(x,'flat',`--w:${w}px;--b:${above}px;--dx:${[0,7,-6,4][j]}px`)}).join('')}</span>`);prev=null;continue}
+  const sh=o=>Math.round(Math.min(d.h,o.h)*Math.sin(a*Math.PI/180))+'px';
+  if(c==='l'&&prev){out.push(draw(b,'lean',`--a:-${a}deg;--o:left;--ml:${sh(prev)}`));prev=null}
+  else if(c==='r'&&i<n-1){out.push(draw(b,'lean',`--a:${a}deg;--o:right;--mr:${sh(dims(list[i+1]))}`));prev=null}
+  else{out.push(draw(b,'',''));prev=d}
+  i++}
+ return out.join('')}
+function sbk(b,cls,sty){const {h,w}=sdims(b),m=fam?my():null;
+ return `<button class="sbk${cls?' '+cls:''}" data-sid="${esc(b.id)}" style="--c:${esc(b.c)};--h:${h}px;--w:${w}px;${sty||''}" aria-label="${esc(b.t)}, ${esc(b.a)}"><span class="ssp"><span>${esc(b.t)}</span>${m&&m.read.includes(b.id)?'<b>✓</b>':wantL().includes(b.id)?'<b>★</b>':''}</span><span class="scv">${cover(b)}<span class="sstrip">Bu kitabı aç</span></span></button>`}
 function sfill(i){const cs=['#6b3b2a','#2c4b5a','#5a5230','#3a4f38','#4a3552'];return `<span class="sbk sfill" aria-hidden="true" style="--c:${cs[i%5]};--h:${215+(i*37)%70}px;--w:${28+(i*13)%20}px"><span class="ssp"><span></span></span></span>`}
-function shelfHTML(){slist=scur();const f=featB();
+function shelfHTML(){slist=scur();
  if(!slist.length)return `<div class="spw"><div class="srx"><div class="srow">${Array.from({length:16},(_,i)=>sfill(i)).join('')}</div></div><div class="splank"></div></div><p style="text-align:center;color:#d9cba8">${sfilt()?"Aramaya uyan kitap yok. Başka bir kelime deneyin ya da Temizle'ye basın.":'Bu seviyede henüz kitabımız yok. Yeni kitaplar eklendikçe bu raf dolacak.'}</p>`;
- let L=slist.slice();const fi=L.findIndex(b=>b.id===f.id);if(fi>=0&&L.length<=22){L.splice(fi,1);L.splice(Math.floor(L.length/2),0,f)}
- const per=L.length>22?Math.ceil(L.length/Math.ceil(L.length/20)):L.length,rows=[];for(let i=0;i<L.length;i+=per)rows.push(L.slice(i,i+per));
- return rows.map((r,ri)=>{const pad=Math.max(0,16-r.length),pl=Math.floor(pad/2),pr=pad-pl,fx=r.findIndex(b=>b.id===f.id);
-  return `<div class="spw"><div class="srx"><div class="srow">${Array.from({length:pl},(_,i)=>sfill(i+ri*7)).join('')}${r.map((b,i)=>sbk(b,fx>=0&&i===fx+1)).join('')}${Array.from({length:pr},(_,i)=>sfill(i+5+ri*7)).join('')}</div></div><div class="splank"></div></div>`}).join('')}
-const sdef=()=>{const f=featB();return slist.some(b=>b.id===f.id)?f.id:slist[0]?.id};
-function sopen(id,centre){if(!id)return;onId=id;document.querySelectorAll('.sbk[data-sid]').forEach(b=>b.classList.toggle('on',b.dataset.sid===id));
- if(centre){const el=document.querySelector(`.sbk[data-sid="${CSS.escape(id)}"]`),sc=el?.closest('.srx');if(el&&sc&&sc.scrollWidth>sc.clientWidth)requestAnimationFrame(()=>{sc.scrollLeft=el.offsetLeft-(sc.clientWidth-210)/2})}}
+ const L=slist;
+ const per=Math.ceil(L.length/Math.ceil(L.length/16)),rows=[];for(let i=0;i<L.length;i+=per)rows.push(L.slice(i,i+per));
+ return rows.map((r,ri)=>{const pad=Math.max(0,16-r.length),pl=Math.floor(pad/2),pr=pad-pl;
+  return `<div class="spw"><div class="srx"><div class="srow">${Array.from({length:pl},(_,i)=>sfill(i+ri*7)).join('')}${sarrange(r,ri,sdims,sbk)}${Array.from({length:pr},(_,i)=>sfill(i+5+ri*7)).join('')}</div></div><div class="splank"></div></div>`}).join('')}
+const sdef=()=>null; // rafta başta hiçbir kitap açık durmaz
+function sopen(id,centre){onId=id;document.querySelectorAll('.sbk[data-sid]').forEach(b=>b.classList.toggle('on',b.dataset.sid===id));
+ if(id&&centre){const el=document.querySelector(`.sbk[data-sid="${CSS.escape(id)}"]`),sc=el?.closest('.srx');if(el&&sc&&sc.scrollWidth>sc.clientWidth)requestAnimationFrame(()=>{sc.scrollLeft=el.offsetLeft-(sc.clientWidth-210)/2})}}
 function slabel(){if(sfilt())return 'Arama sonuçları';if(sh==='all')return 'Tüm Bookoom kitapları';const l=lvRow(sh);return `${l[0]} · Bookoom puanı ${l[1]}–${l[2]}`}
 function scount(){return sfilt()?`<b>${slist.length}</b> kitap aramanıza uyuyor.`:sh==='all'?`Kütüphanede <b>${books.length}</b> kitap var.`:`${esc(sh)} rafında <b>${slist.length}</b> kitap var.`}
 function refreshShelf(){const c=$('scase');if(!c)return;c.innerHTML=shelfHTML();$('slab').textContent=slabel();$('scount').innerHTML=scount();document.querySelectorAll('.splate').forEach(p=>p.setAttribute('aria-pressed',!sfilt()&&p.dataset.sh===sh));sopen(sdef(),true)}
@@ -426,7 +451,7 @@ function home(){
 function kshelf(title,list,o={}){const pad=Math.max(0,14-list.length),pl=Math.floor(pad/2),pr=pad-pl;let L=list.slice();
  if(o.feature&&L.length>2){const f=L.shift();L.splice(Math.floor(L.length/2),0,f)}
  const def=list[0]?.id||'';
- return `<section class="kshelf"><span class="kplate">${esc(title)}</span><div class="srx"><div class="srow" data-def="${esc(def)}">${Array.from({length:pl},(_,i)=>sfill(i+title.length)).join('')}${L.map(b=>sbk(b,false)).join('')}${Array.from({length:pr},(_,i)=>sfill(i+5+title.length)).join('')}</div></div><div class="splank"></div>${list.length?'':`<p class="kempty">${esc(o.empty||'Bu raf yakında dolacak.')}</p>`}</section>`}
+ return `<section class="kshelf"><span class="kplate">${esc(title)}</span><div class="srx"><div class="srow" data-def="${esc(def)}">${Array.from({length:pl},(_,i)=>sfill(i+title.length)).join('')}${sarrange(L,title.length,sdims,sbk)}${Array.from({length:pr},(_,i)=>sfill(i+5+title.length)).join('')}</div></div><div class="splank"></div>${list.length?'':`<p class="kempty">${esc(o.empty||'Bu raf yakında dolacak.')}</p>`}</section>`}
 function kopen(row,id){if(!row)return;row.querySelectorAll('.sbk[data-sid]').forEach(b=>b.classList.toggle('on',b.dataset.sid===id))}
 function kidShelves(){
  const k=K(),m=my(),i=LV.findIndex(l=>l[0]===k.lv);let h='';

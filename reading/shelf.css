@@ -101,3 +101,18 @@ body[data-view=kid]{background-attachment:fixed;min-height:100vh}
 .nav [hidden]{display:none!important}
 
 .anl{margin-top:10px;padding:10px 14px;border-left:4px solid #d9822b;border-radius:10px;background:rgba(217,130,43,.14)}
+/* yatay ve eğik kitaplar */
+.sbk.lean{transform:rotate(var(--a));transform-origin:var(--o) bottom;margin:0 var(--mr,0) 0 var(--ml,0)}
+.sbk.lean.on{transform:none;margin:0}
+.spile{flex:none;position:relative;display:flex;flex-direction:column-reverse;align-items:center;margin:0 7px}
+.sbk.flat{width:var(--h);height:var(--w);translate:var(--dx) 0}
+.sbk.flat.on{width:var(--h);height:var(--w)}
+.flat .ssp{border-radius:1px 3px 3px 1px;background:linear-gradient(#ffffff38,#0000 22%,#0000 78%,#0006),var(--c);box-shadow:inset 0 0 0 1px #0002,0 2px 3px #0009}
+.flat .ssp::before,.flat .ssp::after{top:0;bottom:0;left:auto;right:auto;width:5px;height:auto;background:linear-gradient(90deg,#f4d58d,#b88a35);box-shadow:7px 0 0 -3px #e7c07a}
+.flat .ssp::before{left:12px}.flat .ssp::after{right:18px}
+.flat .ssp span{inset:0 30px 0 26px;writing-mode:horizontal-tb;transform:none;font-size:14px;line-height:1}
+.flat .ssp b{top:50%;left:auto;right:-8px;translate:0 -50%}
+.sbk.flat.on .ssp{opacity:1;transform:none;filter:brightness(1.15);box-shadow:0 0 0 2px #e8b65a}
+.flat .scv{inset:auto;left:50%;bottom:calc(100% + var(--b) + 5px);width:138px;height:184px;margin-left:-69px;transform:translateY(24px);pointer-events:none}
+.sbk.flat.on .scv{transform:none}
+@media(max-width:600px){.flat .scv{width:117px;height:156px;margin-left:-58px}}

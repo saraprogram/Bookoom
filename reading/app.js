@@ -736,14 +736,28 @@ home = function () {
 // ----- raf parçaları -----
 const shDims = b => { const p = +b.pg || 25; return { h: Math.round(205 + Math.min(85, p * 1.6)), w: Math.round(28 + Math.min(30, p * 0.55)) }; };
 const shCover = b => b.cov ? `<img src="../covers/${esc(b.id)}.jpg" alt="" loading="lazy">` : `<span class="nocov">${esc(b.t)}</span>`;
-function shSbk(b, mark) {
+// Raf düzeni: çoğu kitap dik durur; bazıları yanındakine yaslanır, bazıları küçük bir yığında yatar.
+const SARR=['uuluu3uuruuluu3uuru','uu3uuluuruuu3uuluuu','uruu3uuluuu3uuruulu'];
+function sarrange(list,seed,dims,draw){
+ const P=SARR[seed%3],n=list.length,out=[];let i=0,k=0,prev=null;
+ while(i<n){const c=P[k++%P.length],b=list[i],d=dims(b),a=3.5+(i*7+seed)%3;
+  if(c==='3'&&n-i>=5){const pile=[];let t=0;while(pile.length<4&&i<n-1&&t+Math.max(30,dims(list[i]).w)<=150){t+=Math.max(30,dims(list[i]).w);pile.push(list[i++])}
+   pile.sort((x,y)=>dims(y).h-dims(x).h);let above=t;
+   out.push(`<span class="spile">${pile.map((x,j)=>{const w=Math.max(30,dims(x).w);above-=w;return draw(x,'flat',`--w:${w}px;--b:${above}px;--dx:${[0,7,-6,4][j]}px`)}).join('')}</span>`);prev=null;continue}
+  const sh=o=>Math.round(Math.min(d.h,o.h)*Math.sin(a*Math.PI/180))+'px';
+  if(c==='l'&&prev){out.push(draw(b,'lean',`--a:-${a}deg;--o:left;--ml:${sh(prev)}`));prev=null}
+  else if(c==='r'&&i<n-1){out.push(draw(b,'lean',`--a:${a}deg;--o:right;--mr:${sh(dims(list[i+1]))}`));prev=null}
+  else{out.push(draw(b,'',''));prev=d}
+  i++}
+ return out.join('')}
+function shSbk(b, mark, cls, sty) {
   const { h, w } = shDims(b);
-  return `<button class="sbk" data-sid="${esc(b.id || '')}" style="--c:${esc(b.c)};--h:${h}px;--w:${w}px" aria-label="${esc(b.t)}${b.a ? ', ' + esc(b.a) : ''}"><span class="ssp"><span>${esc(b.t)}</span>${mark ? `<b>${mark}</b>` : ''}</span><span class="scv">${shCover(b)}<span class="sstrip">Bu kitabı aç</span></span></button>`;
+  return `<button class="sbk${cls ? ' ' + cls : ''}" data-sid="${esc(b.id || '')}" style="--c:${esc(b.c)};--h:${h}px;--w:${w}px;${sty || ''}" aria-label="${esc(b.t)}${b.a ? ', ' + esc(b.a) : ''}"><span class="ssp"><span>${esc(b.t)}</span>${mark ? `<b>${mark}</b>` : ''}</span><span class="scv">${shCover(b)}<span class="sstrip">Bu kitabı aç</span></span></button>`;
 }
 function shFill(i) { const cs = ['#6b3b2a', '#2c4b5a', '#5a5230', '#3a4f38', '#4a3552']; return `<span class="sbk sfill" aria-hidden="true" style="--c:${cs[i % 5]};--h:${215 + (i * 37) % 70}px;--w:${28 + (i * 13) % 20}px"><span class="ssp"><span></span></span></span>`; }
 function shShelf(title, list, o = {}) {
   const pad = Math.max(0, 14 - list.length), pl = Math.floor(pad / 2), pr = pad - pl, def = list[0] ? list[0].id || '' : '';
-  return `<section class="kshelf"><span class="kplate">${esc(title)}</span><div class="srx"><div class="srow" data-def="${esc(def)}">${Array.from({ length: pl }, (_, i) => shFill(i + title.length)).join('')}${list.map(b => shSbk(b, o.mark && o.mark(b))).join('')}${Array.from({ length: pr }, (_, i) => shFill(i + 5 + title.length)).join('')}</div></div><div class="splank"></div>${list.length ? '' : `<p class="kempty">${esc(o.empty || 'Bu raf yakında dolacak.')}</p>`}</section>`;
+  return `<section class="kshelf"><span class="kplate">${esc(title)}</span><div class="srx"><div class="srow" data-def="${esc(def)}">${Array.from({ length: pl }, (_, i) => shFill(i + title.length)).join('')}${sarrange(list, title.length, shDims, (b, cls, sty) => shSbk(b, o.mark && o.mark(b), cls, sty))}${Array.from({ length: pr }, (_, i) => shFill(i + 5 + title.length)).join('')}</div></div><div class="splank"></div>${list.length ? '' : `<p class="kempty">${esc(o.empty || 'Bu raf yakında dolacak.')}</p>`}</section>`;
 }
 function shOpenRow(row, id) { if (row) row.querySelectorAll('.sbk[data-sid]').forEach(b => b.classList.toggle('on', b.dataset.sid === id)); }
 
